@@ -39,9 +39,10 @@ export default function Footer() {
           {COLUMNS.map(([heading, links]) => (
             <div key={heading} className="py-6 first:pt-0 last:pb-0 md:py-0">
               <h3 className="text-[14px] font-semibold">{heading}</h3>
-              <ul className="mt-3 space-y-3">
+              {/* the padding is the tap area (30px tall instead of 18px); rows sit as far apart as before */}
+              <ul className="mt-1.5">
                 {links.map(([to, label, id]) => (
-                  <li key={to}><Link to={to} data-testid={id} className="hover:underline">{label}</Link></li>
+                  <li key={to}><Link to={to} data-testid={id} className="inline-block py-1.5 hover:underline">{label}</Link></li>
                 ))}
               </ul>
             </div>

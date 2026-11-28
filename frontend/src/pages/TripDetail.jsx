@@ -146,11 +146,12 @@ export default function TripDetail() {
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-[#5b6066]">
             <span className="font-medium text-[#16181b]">{place}</span><span aria-hidden>·</span>
             <span>by <Link to={`/operator/${op.id}`} className="font-medium text-[#16181b] underline underline-offset-2" data-testid="trip-operator-link">{op.name}</Link></span>
-            {/* how big the operator's following is, next to their name, linking to their Instagram */}
-            {op.instagram && op.instagram_followers != null && <>
-              <span aria-hidden>·</span>
+            {/* how big the operator's following is, next to their name, linking to their Instagram. On a phone it gets its
+                own line (no dot), so a dot is never left hanging where the line wraps */}
+            {op.instagram && op.instagram_followers != null && <span className="inline-flex basis-full items-center gap-2 sm:basis-auto">
+              <span aria-hidden className="hidden sm:inline">·</span>
               <InstaCount handle={op.instagram} followers={op.instagram_followers} at={op.instagram_followers_at} source={op.instagram_followers_source} full className="!text-[15px] !text-[#5b6066] hover:!text-coral [&_b]:text-[#16181b]" />
-            </>}
+            </span>}
             {womenOnly && <span className="ml-1 -rotate-3 rounded-[3px] border-[1.5px] border-[#c9302a] px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[.1em] text-[#c9302a]">Women only</span>}
           </p>
         </header>
@@ -302,8 +303,11 @@ export default function TripDetail() {
             <p>{fmtRange(sel.start, sel.end)}{gstExtra ? " · + 5% GST" : ""}</p>
             <p className={stale ? "text-[#a3271f]" : ""}>No payment here · read {readWhen}</p>
           </div>
+          {/* not "Book on {name}": a long name broke the button into two cut-off lines. The name is in the header and in the
+              hand-off dialog this opens */}
           {opLink && <a href={opLink} target="_blank" rel="noreferrer" onClick={booked("phone_bar")} data-testid="mobile-operator-button"
-            className="flex max-w-[46%] shrink-0 items-center gap-2 rounded-xl bg-coral px-4 py-2.5 text-left text-sm font-semibold leading-tight text-white">Book on {op.name} <ExternalLink size={14} className="shrink-0" /></a>}
+            aria-label={`Book on ${op.name}'s site`}
+            className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-coral px-4 py-3 text-sm font-semibold leading-tight text-white">Book on their site <ExternalLink size={14} className="shrink-0" /></a>}
         </div>
       )}
       <OffToOperator open={off} onOpenChange={setOff} trip={trip} dep={sel} destination={place} operator={op.name} />

@@ -76,7 +76,9 @@ function Hero({ dests, stats }) {
     <section ref={ref} data-testid="home-hero" className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden bg-[#f8f4ec]">
       <Navbar overlay />
       {/* the stage: the book, the name out of focus behind it, an arrow either side and the place underneath */}
-      <div className="relative h-[66svh] min-h-[470px] shrink-0">
+      {/* on phones the book's size is set by the screen's width, so extra height is only empty paper pushing the search
+          below the fold: a fixed 400px stage keeps the same book and lifts the search ~150px */}
+      <div className="relative h-[400px] shrink-0 sm:h-[66svh] sm:min-h-[470px]">
         {/* the name, out of focus behind the book: decoration (the page's heading is the line under the book) */}
         <p aria-hidden className={`pointer-events-none absolute inset-x-0 select-none text-center font-['Jost'] font-medium leading-none tracking-[.01em] text-coral/75 blur-[7px] transition-opacity duration-700 ${box ? "" : "opacity-0"}`}
           style={{ top: box ? box.top - nameSize * (narrow ? 0.85 : 0.6) : 0, fontSize: nameSize || "12vw" }}>getPackd</p>
@@ -141,7 +143,7 @@ function WhereNext({ className = "", testId, atTop = false, stats }) {
           {stats ? `${stats.departures.toLocaleString("en-IN")} departures from ${stats.operators} operators` : "Every operator's departures"}, with dates and prices read from their own sites. Find the one that fits, then book with the operator.
         </p>
       </Fade>
-      <Fade delay={0.2} className="mx-auto mt-10 max-w-[1040px] text-left"><SearchBar /></Fade>
+      <Fade delay={0.2} className="mx-auto mt-6 max-w-[1040px] text-left sm:mt-10"><SearchBar /></Fade>
     </div>
   );
 }
