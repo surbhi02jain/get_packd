@@ -72,7 +72,7 @@ export default function Navbar({ overlay, children }) {
 
   return (
     <header ref={box} data-testid="navbar"
-      className={`sticky inset-x-0 top-0 z-40 border-b bg-background/85 text-foreground backdrop-blur-xl ${see ? "md:absolute md:border-transparent md:bg-transparent md:backdrop-blur-none" : overlay ? "md:fixed" : ""}`}>
+      className={`sticky inset-x-0 top-0 z-40 border-b bg-background/85 text-foreground backdrop-blur-xl max-md:border-b-0 ${see ? "md:absolute md:border-transparent md:bg-transparent md:backdrop-blur-none" : overlay ? "md:fixed" : ""}`}>
       <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-4 sm:px-8">
         <Link to="/" data-testid="nav-logo" className="shrink-0">
           <Logo />
