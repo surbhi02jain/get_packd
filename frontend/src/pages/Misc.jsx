@@ -9,6 +9,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { http, qs, errorText } from "@/lib/api";
 import { LABELS } from "@/lib/constants";
+import { usePageTitle } from "@/lib/pageTitle";
 
 const inp = "w-full rounded-2xl border bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-coral";
 
@@ -31,6 +32,7 @@ function signupProblem(f) {
 }
 
 export function ListDepartures() {
+  usePageTitle("List your departures");
   const [f, setF] = useState({ company: "", contact_name: "", email: "", phone: "", website: "", category: "community", departures_per_year: "", message: "" });
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -87,6 +89,7 @@ export function ListDepartures() {
 
 // Saved searches belong to your account (the API won't list or delete anyone's by their email alone)
 export function Alerts() {
+  usePageTitle("Alerts");
   const { user } = useApp();
   const { data, refetch } = useQuery({ queryKey: ["alerts", user?.id], queryFn: () => http.get("/alerts").then((r) => r.data.items), enabled: !!user });
   const del = async (id) => {

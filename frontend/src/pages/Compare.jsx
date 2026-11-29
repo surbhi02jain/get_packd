@@ -10,6 +10,7 @@ import { fmtRange, compact, money } from "@/lib/format";
 import { STYLES } from "@/lib/constants";
 import { norm, sharedPlaces, markPlaces } from "@/lib/places";
 import TripPhoto from "@/components/TripPhoto";
+import { usePageTitle } from "@/lib/pageTitle";
 
 // A day the operator gives no heading leads with its first sentence (as on the trip page)
 const titled = (d) => {
@@ -21,6 +22,7 @@ const titled = (d) => {
 // One short card per trip, side by side: five facts, each on the same line in every card (type, price, dates, seats,
 // who runs it). The day-by-day opens below only when asked for.
 export default function Compare() {
+  usePageTitle("Compare trips");
   const [sp, setSp] = useSearchParams();
   const { compare, setCompare, currency } = useApp();
   const [showDays, setShowDays] = useState(false);
@@ -108,7 +110,7 @@ export default function Compare() {
                     <div className="px-1"><Fact icon={Store} label="Who runs it">
                       <span className="min-w-0">{card.op.name}{instagram && f != null && <a href={`https://www.instagram.com/${instagram.replace("@", "")}/`} target="_blank" rel="noreferrer" className="whitespace-nowrap text-[#5f656b] hover:text-coral" title={`${f.toLocaleString("en-IN")} followers on Instagram`}> · <Instagram size={12} className="inline -mt-0.5" aria-label="Instagram followers" /> {compact(f)}</a>}</span>
                     </Fact></div>
-                    <div className="px-1 pt-1"><Link to={tripLink} className="block rounded-full bg-coral py-2 text-center text-[14px] font-medium text-white hover:opacity-90">See trip</Link></div>
+                    <div className="px-1 pt-1"><Link to={tripLink} className="block rounded-2xl bg-coral py-2 text-center text-[14px] font-medium text-white hover:opacity-90">See trip</Link></div>
                   </article>
                 );
               })}

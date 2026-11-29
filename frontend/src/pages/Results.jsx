@@ -19,6 +19,7 @@ import { useApp } from "@/context/AppState";
 import { http, qs } from "@/lib/api";
 import { track } from "@/lib/analytics";
 import { InkLabel, InkTitle } from "@/components/Ink";
+import { usePageTitle } from "@/lib/pageTitle";
 
 // The Explore page laid out like Airbnb's search results: a search pill in the header, the trip styles as a row of
 // categories with one Filters button, a grid of photo-first trips, and a map of prices beside them.
@@ -135,6 +136,7 @@ export default function Results({ preset = {}, title, sub }) {
   const place = params.q ? titleCase(data?.corrected_q || params.q) : null;
   const heading = title || (place ? `Group trips in ${place}` : null);
   const pick = (p) => { update({ q: p.destination }); setMobileMap(false); };
+  usePageTitle(heading || "Explore trips");
   const top = h.all;
 
   return (
@@ -155,7 +157,7 @@ export default function Results({ preset = {}, title, sub }) {
         <section className={`min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 ${mobileMap ? "max-lg:hidden" : ""} ${mapMode === "full" ? "lg:hidden" : ""}`}>
           {heading && (
             <header className="mb-4" data-testid={title ? "category-header" : "results-hero"}>
-              <h1 className="text-[26px] font-semibold leading-tight text-[#16181b]">{heading}</h1>
+              <h1 className="font-['Jost'] text-[clamp(1.9rem,3.2vw,2.8rem)] font-light leading-[1.08] tracking-[-.015em] text-[#16181b]">{heading}</h1>
               {sub && <p className="mt-1 text-[15px] text-[#5b6066]">{sub}</p>}
               {data?.corrected_q && <p className="mt-1 text-[15px] text-[#5b6066]" data-testid="results-corrected">Showing results for <b className="font-semibold text-[#16181b]">{data.corrected_q}</b>. No trips matched “{params.q}”.</p>}
             </header>
@@ -204,7 +206,7 @@ export default function Results({ preset = {}, title, sub }) {
               {hasMore && (
                 <div className="mt-12 flex flex-col items-center gap-3">
                   <p className="text-[15px] font-semibold text-[#16181b]">Continue exploring group trips</p>
-                  <button data-testid="show-more-button" onClick={more} disabled={isFetchingNextPage} className="flex items-center gap-2 rounded-lg bg-coral px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:brightness-[.88] disabled:opacity-70">
+                  <button data-testid="show-more-button" onClick={more} disabled={isFetchingNextPage} className="flex items-center gap-2 rounded-2xl bg-coral px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:brightness-[.88] disabled:opacity-70">
                     {isFetchingNextPage && <Loader2 size={16} className="animate-spin" />} Show more
                   </button>
                 </div>
@@ -241,7 +243,7 @@ export default function Results({ preset = {}, title, sub }) {
           </div>
           <div className="flex items-center justify-between border-t border-[#e7dece] px-6 py-4">
             <button onClick={clear} data-testid="filters-clear-all" className="rounded-lg px-2 py-2 text-[15px] font-semibold text-[#16181b] underline">Clear all</button>
-            <button onClick={() => setFiltersOpen(false)} data-testid="filters-show-trips" className="rounded-lg bg-coral px-6 py-3 text-[15px] font-semibold text-white hover:brightness-[.88]">
+            <button onClick={() => setFiltersOpen(false)} data-testid="filters-show-trips" className="rounded-2xl bg-coral px-6 py-3 text-[15px] font-semibold text-white hover:brightness-[.88]">
               Show {n != null ? n.toLocaleString("en-IN") : ""} {n === 1 ? "departure" : "departures"}
             </button>
           </div>

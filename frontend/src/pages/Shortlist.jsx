@@ -5,15 +5,17 @@ import { ThumbsUp, ThumbsDown, Share2, Copy } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import DepartureCard from "@/components/DepartureCard";
+import TripTile from "@/components/TripTile";
 import { CompareTray } from "@/components/Overlays";
 import { useApp } from "@/context/AppState";
 import { http } from "@/lib/api";
 import { track } from "@/lib/analytics";
 import { fmtRange, money } from "@/lib/format";
 import TripPhoto from "@/components/TripPhoto";
+import { usePageTitle } from "@/lib/pageTitle";
 
 export function Shortlist() {
+  usePageTitle("Your shortlist");
   const { hearts, user, settleHearts } = useApp();
   const [link, setLink] = useState(null);
   const [gone, setGone] = useState(0);
@@ -56,7 +58,7 @@ export function Shortlist() {
             {user ? <>Saved on your account, so it's on every device you log in on. Share it and let friends vote.</>
               : <>Saved on this device. Share it and let friends vote. <Link to="/signup" state={{ from: "/shortlist" }} data-testid="shortlist-signup" className="text-coral underline-offset-2 hover:underline">Sign up</Link> to keep it on every device (optional).</>}
           </p></div>
-          {hearts.length > 0 && <button data-testid="shortlist-share-button" onClick={share} className="flex items-center gap-2 rounded-full bg-coral px-5 py-2.5 font-semibold text-white"><Share2 size={16} /> Share with friends</button>}
+          {hearts.length > 0 && <button data-testid="shortlist-share-button" onClick={share} className="flex items-center gap-2 rounded-2xl bg-coral px-5 py-2.5 font-semibold text-white"><Share2 size={16} /> Share with friends</button>}
         </div>
         {link && (
           <div className="mt-4 flex items-center gap-2 rounded-2xl border-2 border-dashed border-coral/50 p-3 text-sm" data-testid="shortlist-share-link">
@@ -72,7 +74,7 @@ export function Shortlist() {
           {isError && <p data-testid="shortlist-error">Couldn't load your saved trips just now. Please try again in a moment.</p>}
           {!hearts.length && <p data-testid="shortlist-empty">Tap the heart on any departure to save it here. <Link to="/search" className="underline">Browse trips</Link></p>}
           {isLoading && <div className="shimmer h-56 rounded-[24px]" />}
-          {data?.items.map((c) => <div key={c.dep_id} data-testid={`shortlist-card-${c.dep_id}`}><DepartureCard card={c} /></div>)}
+          {data?.items?.length > 0 && <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-6 gap-y-10">{data.items.map((c) => <div key={c.dep_id} data-testid={`shortlist-card-${c.dep_id}`}><TripTile card={c} /></div>)}</div>}
         </div>
       </main>
       <CompareTray />
@@ -86,6 +88,7 @@ export function Shortlist() {
 const voterKey = (name) => name.normalize("NFC").trim().replace(/\s+/g, " ").slice(0, 30).replaceAll(".", "\uFF0E").replace(/^\$/, "\uFF04") || "anon";
 
 export function SharedShortlist() {
+  usePageTitle("Shared shortlist");
   const { id } = useParams();
   const { currency } = useApp();
   const qc = useQueryClient();

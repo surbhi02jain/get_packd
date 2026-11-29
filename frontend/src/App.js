@@ -12,6 +12,7 @@ import MobileTabBar from "@/components/MobileTabBar";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { useInkPage } from "@/components/Ink";
 import { track } from "@/lib/analytics";
+import { usePageTitle } from "@/lib/pageTitle";
 
 // each page is its own download, fetched when it's first opened: the 3D sketchbook (three.js) comes only with the
 // home page and the map (Leaflet) only with Explore, so no page carries the others' weight
@@ -110,6 +111,7 @@ function PlaneSweep() {
 
 // an address that isn't a page: say so, rather than quietly landing on the home page
 function NotFound() {
+  usePageTitle("Page not found");
   return (
     <div className="min-h-screen">
       <Navbar />

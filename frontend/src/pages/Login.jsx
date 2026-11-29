@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import { PassportStamp } from "@/components/Stamp";
 import { useApp } from "@/context/AppState";
 import { errorText, http } from "@/lib/api";
+import { usePageTitle } from "@/lib/pageTitle";
 
 // Log in and sign up, as an open passport on the home page's warm paper. Neither is ever required: an account only
 // keeps your shortlist on every device. Signing up fills in the photo page as you type (your name, your signature, the
@@ -106,9 +107,10 @@ function StampsPage() {
 }
 
 const inputCls = "mt-1 w-full border-b border-[#d8cdb9] bg-transparent py-2 text-[16px] text-[#16181b] outline-none transition-colors placeholder:text-[#b5ada0] focus:border-coral";
-const labelCls = "block text-[11px] font-medium uppercase tracking-[.14em] text-[#5f656b]";
+const labelCls = "block text-[12px] font-medium uppercase tracking-[.14em] text-[#5f656b]";
 
 export default function Login({ mode = "login" }) {
+  usePageTitle(mode === "signup" ? "Sign up" : "Log in");
   const signup = mode === "signup";
   const { user, hearts, signIn } = useApp();
   const nav = useNavigate();
@@ -166,7 +168,7 @@ export default function Login({ mode = "login" }) {
               </motion.section>
 
               <section className="relative order-1 flex flex-col p-6 sm:p-9 md:order-2">
-                <p className="text-[11px] font-medium uppercase tracking-[.14em] text-[#5f656b]">{signup ? "Sign up" : "Log in"} · optional</p>
+                <p className="text-[12px] font-medium uppercase tracking-[.14em] text-[#5f656b]">{signup ? "Sign up" : "Log in"} · optional</p>
                 <h1 className="mt-3 text-[clamp(2rem,3.4vw,2.7rem)] font-light leading-[1.05] tracking-[-.015em] text-[#16181b]">
                   {signup ? "Get your passport." : "Welcome back."}
                 </h1>
@@ -193,7 +195,7 @@ export default function Login({ mode = "login" }) {
                   </label>
                   {error && <p role="alert" data-testid="auth-error" className="text-[14px] text-[#c9302a]">{error}</p>}
                   <button type="submit" disabled={busy} data-testid="auth-submit"
-                    className="flex w-full items-center justify-center gap-2 rounded-full bg-coral px-6 py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-coral px-6 py-3.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
                     {busy ? "Stamping…" : signup ? "Issue my passport" : "Log in"} {!busy && <ArrowRight size={16} />}
                   </button>
                 </form>

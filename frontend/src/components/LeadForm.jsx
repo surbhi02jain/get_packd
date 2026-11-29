@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { toast } from "sonner";
 import { http } from "@/lib/api";
-import { fmtRange, short } from "@/lib/format";
+import { fmtRange, short, possessive } from "@/lib/format";
 import { PassportStamp, PackingList, packingList } from "./Stamp";
 import { inkColor } from "@/components/Ink";
 
@@ -72,7 +72,7 @@ export default function LeadForm({ open, onOpenChange, trip, departures, depId, 
 /** Shown when someone leaves for an operator's own site to book: a "bon voyage" stamp and a packing list to come back to. */
 export function OffToOperator({ open, onOpenChange, trip, dep, destination, operator }) {
   const place = destination || dep?.destination || trip.title;
-  const whose = /s$/i.test(operator) ? `${operator}'` : `${operator}'s`;
+  const whose = possessive(operator);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto rounded-3xl" data-testid="off-to-operator-dialog">

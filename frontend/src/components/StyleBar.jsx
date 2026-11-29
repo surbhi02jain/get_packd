@@ -60,7 +60,7 @@ export default function StyleBar({ counts = {}, active, onPick, filterCount, onF
       {onFilters && <button data-testid="open-filters" onClick={onFilters}
         className="relative flex shrink-0 items-center gap-2 rounded-xl border border-[#e7dece] px-4 py-3.5 text-xs font-semibold text-[#16181b] transition-colors hover:border-[#16181b]">
         <SlidersHorizontal size={15} /> Filters
-        {filterCount > 0 && <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1 text-[10px] font-bold text-white">{filterCount}</span>}
+        {filterCount > 0 && <span className="absolute -right-2 -top-2 grid h-5 min-w-5 place-items-center rounded-full bg-coral px-1 text-[12px] font-bold text-white">{filterCount}</span>}
       </button>}
     </div>
   );

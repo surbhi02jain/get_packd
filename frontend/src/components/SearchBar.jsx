@@ -382,7 +382,7 @@ export default function SearchBar({ initial = {}, variant = "hero", onSearch, on
       <div className="flex items-center justify-between border-t border-[#e7dece] bg-[#fffdf9] px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
         <button type="button" onClick={clearAll} data-testid="search-sheet-clear" className="py-3 text-[15px] font-semibold underline underline-offset-2 active:opacity-70">Clear all</button>
         <button type="button" onClick={() => submit()} data-testid="search-sheet-submit"
-          className="flex items-center gap-2 rounded-xl bg-coral px-6 py-3 text-[15px] font-semibold text-white active:scale-95"><Search size={17} /> Search</button>
+          className="flex items-center gap-2 rounded-2xl bg-coral px-6 py-3 text-[15px] font-semibold text-white active:scale-95"><Search size={17} /> Search</button>
       </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>

@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import { Reveal } from "@/components/Decor";
 import { InkLabel, InkTitle } from "@/components/Ink";
 import { http } from "@/lib/api";
+import { usePageTitle } from "@/lib/pageTitle";
 
 export const VISA_KIND = {
   none: ["No visa", "bg-mint/15 text-emerald-800 dark:text-emerald-300"],
@@ -30,7 +31,7 @@ export function VisaBadge({ kind }) {
 }
 
 function Fact({ label, children }) {
-  return <div><p className="text-[11px] font-medium uppercase tracking-[.1em] text-muted-foreground">{label}</p><p className="mt-0.5 text-sm">{children}</p></div>;
+  return <div><p className="text-[12px] font-medium uppercase tracking-[.1em] text-muted-foreground">{label}</p><p className="mt-0.5 text-sm">{children}</p></div>;
 }
 
 // `linkSelf`: on the list of every country, each card also links to the country's own page
@@ -104,7 +105,7 @@ function OneCountry({ k }) {
               <div className="mt-8 text-center">
                 <InkLabel>Visa for Indian passports</InkLabel>
                 <InkTitle as="h1" className="mt-4" ink={`${name}.`}>What you need for</InkTitle>
-                {data.checked && <Reveal delay={0.1}><p className="mt-5 text-[11px] uppercase tracking-[.14em] text-[#5f656b]">Last checked {checkedOn(data.checked)}</p></Reveal>}
+                {data.checked && <Reveal delay={0.1}><p className="mt-5 text-[12px] uppercase tracking-[.14em] text-[#5f656b]">Last checked {checkedOn(data.checked)}</p></Reveal>}
               </div>
               <div className="mt-10"><CountryCard v={v} open={open} onToggle={() => setOpen((o) => !o)} /></div>
             </>
@@ -119,6 +120,7 @@ function OneCountry({ k }) {
 export default function Visas() {
   const { key } = useParams();
   const { hash } = useLocation();
+  usePageTitle(key ? `${key[0].toUpperCase()}${key.slice(1).replace(/-/g, " ")} visa` : "Visas");
   if (key) return <OneCountry key={key} k={key} />;
   // older links point at a country on the full list (/visas#vietnam); that country has its own page now
   if (hash.length > 1) return <Navigate to={`/visas/${hash.slice(1)}`} replace />;
@@ -146,7 +148,7 @@ function AllCountries() {
         <InkLabel>Visas</InkLabel>
         <InkTitle as="h1" className="mt-4">What you need to get in.</InkTitle>
         <Reveal delay={0.1}><p className="mx-auto mt-5 max-w-[560px] text-[15px] leading-relaxed text-[#5b6066]">Entry rules for Indian passport holders, for every international destination on getPackd. Rules change often: check the official site before you book.</p></Reveal>
-        {data?.checked && <Reveal delay={0.2}><p className="mt-5 text-[11px] uppercase tracking-[.14em] text-[#5f656b]" data-testid="visas-checked">Last checked {checkedOn(data.checked)}</p></Reveal>}
+        {data?.checked && <Reveal delay={0.2}><p className="mt-5 text-[12px] uppercase tracking-[.14em] text-[#5f656b]" data-testid="visas-checked">Last checked {checkedOn(data.checked)}</p></Reveal>}
       </section>
 
       <main id="main" className="mx-auto max-w-[1400px] px-4 pb-24 pt-8 sm:px-8">
@@ -157,7 +159,7 @@ function AllCountries() {
               return (
                 <button key={k} data-testid={`visa-tab-${k}`} onClick={() => setGroup(k)} className={`relative rounded-full border px-4 py-2 text-sm transition-colors ${group === k ? "border-coral/70 font-semibold" : "border-border/70 bg-card/70 hover:border-foreground/30"}`}>
                   {group === k && <motion.span layoutId="visa-tab-glow" className="absolute inset-0 rounded-full bg-gradient-to-br from-coral/20 to-coral/5" transition={{ type: "spring", stiffness: 300, damping: 30 }} />}
-                  <span className="relative">{label} <span className="ml-1 font-mono text-[11px] text-muted-foreground">{n}</span></span>
+                  <span className="relative">{label} <span className="ml-1 font-mono text-[12px] text-muted-foreground">{n}</span></span>
                 </button>
               );
             })}

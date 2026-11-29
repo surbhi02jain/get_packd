@@ -11,7 +11,7 @@ export const inkColor = () => {
 
 /** Small spaced-out caption, like the line above the name on the hero. */
 export const InkLabel = ({ children, className = "" }) => (
-  <Reveal className={`text-[11px] font-medium uppercase tracking-[.14em] text-[#5f656b] ${className}`}>{children}</Reveal>
+  <Reveal className={`text-[12px] font-medium uppercase tracking-[.14em] text-[#5f656b] ${className}`}>{children}</Reveal>
 );
 
 /** Section heading in light Jost; `ink` is a word or two after it in blue, as if added later in pen. */

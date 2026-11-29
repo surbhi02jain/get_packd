@@ -14,9 +14,10 @@ import { InstaCount, lineIcon } from "@/components/TripBits";
 import { VisaBadge } from "@/pages/Visas";
 import { useApp } from "@/context/AppState";
 import { LABELS } from "@/lib/constants";
-import { fmtRange, money, todayIso } from "@/lib/format";
+import { fmtRange, money, possessive, todayIso } from "@/lib/format";
 import { http } from "@/lib/api";
 import { track } from "@/lib/analytics";
+import { usePageTitle } from "@/lib/pageTitle";
 
 // A trip, as a page of the travel journal: the photo taped in, and only what someone decides on: when it runs and what
 // it costs, what's included (only when the operator lists it), where it starts, any visa, when to go, and who runs it.
@@ -49,7 +50,7 @@ function DayByDay({ days, operator }) {
   const toggle = (n) => setOpen((s) => { const next = new Set(s); next.has(n) ? next.delete(n) : next.add(n); return next; });
   return (
     <Section testId="trip-itinerary">
-      <Heading aside={`in ${operator}'s words`}>Day by day</Heading>
+      <Heading aside={`in ${possessive(operator)} words`}>Day by day</Heading>
       <ol className="mt-5 border-l border-[#e7dece]">
         {shown.map((d) => {
           const on = open.has(d.day);
@@ -58,13 +59,13 @@ function DayByDay({ days, operator }) {
               <span aria-hidden className={`absolute -left-[5px] top-[15px] h-[9px] w-[9px] rounded-full border-[1.5px] ${on ? "border-coral bg-coral" : "border-[#b9ad97] bg-[#f8f4ec]"}`} />
               {d.description ? (
                 <button type="button" onClick={() => toggle(d.day)} aria-expanded={on} data-testid={`trip-day-${d.day}`} className="group flex w-full items-baseline gap-3 py-2.5 text-left">
-                  <span className="w-12 shrink-0 text-[11px] font-medium uppercase tracking-[.1em] text-[#5f656b]">Day {d.day}</span>
+                  <span className="w-12 shrink-0 text-[12px] font-medium uppercase tracking-[.1em] text-[#5f656b]">Day {d.day}</span>
                   <span className="flex-1 text-[16px] text-[#16181b] group-hover:text-coral">{d.title}</span>
                   <ChevronDown size={16} className={`shrink-0 self-center text-[#5f656b] transition-transform ${on ? "rotate-180" : ""}`} />
                 </button>
               ) : (
                 <p className="flex items-baseline gap-3 py-2.5" data-testid={`trip-day-${d.day}`}>
-                  <span className="w-12 shrink-0 text-[11px] font-medium uppercase tracking-[.1em] text-[#5f656b]">Day {d.day}</span>
+                  <span className="w-12 shrink-0 text-[12px] font-medium uppercase tracking-[.1em] text-[#5f656b]">Day {d.day}</span>
                   <span className="flex-1 text-[16px] text-[#16181b]">{d.title}</span>
                 </p>
               )}
@@ -73,7 +74,7 @@ function DayByDay({ days, operator }) {
           );
         })}
       </ol>
-      {!all && <button type="button" onClick={() => setAll(true)} data-testid="trip-itinerary-all" className="mt-3 pl-6 text-sm font-medium text-coral hover:underline">Show all {days.length} days</button>}
+      {!all && <button type="button" onClick={() => setAll(true)} data-testid="trip-itinerary-all" className="-mb-2 mt-1 py-2 pl-6 text-sm font-medium text-coral hover:underline">Show all {days.length} days</button>}
       <p className="mt-4 text-sm text-[#5b6066]">Plans can change. Check the day-by-day with {operator} before you book.</p>
     </Section>
   );
@@ -92,6 +93,7 @@ export default function TripDetail() {
   const sel = useMemo(() => deps.find((x) => x.dep_id === sp.get("dep"))
     || deps.find((x) => x.status !== "cancelled" && x.start > todayIso()) || deps.find((x) => x.status !== "cancelled") || deps[0], [deps, sp]);
 
+  usePageTitle(data?.trip?.title);
   if (isLoading) return <div className="min-h-screen"><Navbar /><div className="mx-auto max-w-[1120px] space-y-4 p-8"><div className="shimmer h-10 w-2/3 rounded" /><div className="shimmer aspect-[2/1] rounded-[3px]" /></div></div>;
   if (isError || !data) return <div className="min-h-screen"><Navbar /><p className="p-20 text-center" data-testid="trip-not-found">Trip not found. <Link to="/search" className="underline">Back to all trips</Link></p><Footer /></div>;
 
@@ -113,7 +115,7 @@ export default function TripDetail() {
   // the operator lists GST as extra: the price is written as they write it, "₹9,400 + 5% GST"
   const gstExtra = !!sel?.gst_extra;
   const stale = sel && sel.last_verified_days > STALE_DAYS;
-  const readWhen = sel ? (sel.last_verified_days === 0 ? "today" : `${sel.last_verified_days} days ago`) : "";
+  const readWhen = sel ? (sel.last_verified_days === 0 ? "today" : sel.last_verified_days === 1 ? "yesterday" : `${sel.last_verified_days} days ago`) : "";
   // known checklist lines, for trips whose operator gives no lists: what's included, and what isn't (or costs extra)
   const knownIn = known.filter((l) => l.status === "included" || l.status === "partial");
   const knownOut = known.filter((l) => l.status === "not_included" || l.status === "estimated");
@@ -139,7 +141,7 @@ export default function TripDetail() {
     <div className="min-h-screen">
       <Navbar />
       <main id="main" className="mx-auto max-w-[1120px] px-5 pb-28 pt-6 sm:px-8">
-        <Link to="/search" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5b6066] hover:text-[#16181b]"><ArrowLeft size={15} /> All trips</Link>
+        <Link to="/search" className="-my-2 inline-flex items-center gap-1.5 py-2 text-sm font-medium text-[#5b6066] hover:text-[#16181b]"><ArrowLeft size={15} /> All trips</Link>
 
         <header className="mt-4" data-testid="trip-hero">
           <h1 className="text-[clamp(2rem,4vw,3.2rem)] font-light leading-[1.05] tracking-[-.01em] text-[#16181b]" data-testid="trip-title">{trip.title}</h1>
@@ -150,9 +152,9 @@ export default function TripDetail() {
                 own line (no dot), so a dot is never left hanging where the line wraps */}
             {op.instagram && op.instagram_followers != null && <span className="inline-flex basis-full items-center gap-2 sm:basis-auto">
               <span aria-hidden className="hidden sm:inline">·</span>
-              <InstaCount handle={op.instagram} followers={op.instagram_followers} at={op.instagram_followers_at} source={op.instagram_followers_source} full className="!text-[15px] !text-[#5b6066] hover:!text-coral [&_b]:text-[#16181b]" />
+              <InstaCount handle={op.instagram} followers={op.instagram_followers} at={op.instagram_followers_at} source={op.instagram_followers_source} full className="-my-1 py-1 !text-[15px] !text-[#5b6066] hover:!text-coral [&_b]:text-[#16181b]" />
             </span>}
-            {womenOnly && <span className="ml-1 -rotate-3 rounded-[3px] border-[1.5px] border-[#c9302a] px-1.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-[.1em] text-[#c9302a]">Women only</span>}
+            {womenOnly && <span className="ml-1 -rotate-3 rounded-[3px] border-[1.5px] border-[#c9302a] px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-[.1em] text-[#c9302a]">Women only</span>}
           </p>
         </header>
 
@@ -270,16 +272,16 @@ export default function TripDetail() {
                 {gstExtra && <p className="text-sm text-[#5b6066]" data-testid="trip-price-gst">+ 5% GST, as {op.name} lists it</p>}
                 {sel.price_from && <p className="mt-1 text-sm text-[#5b6066]" data-testid="trip-price-from">{op.name} gives a starting price; this date can cost more on their site.</p>}
                 <div className="mt-5 rounded-xl border border-[#e7dece] px-4 py-3">
-                  <p className="text-[11px] font-medium uppercase tracking-[.1em] text-[#5f656b]">Dates</p>
+                  <p className="text-[12px] font-medium uppercase tracking-[.1em] text-[#5f656b]">Dates</p>
                   <p className="mt-0.5 text-[15px] font-semibold text-[#16181b]">{fmtRange(sel.start, sel.end)}</p>
                   {seatsNote(sel) && <p className="text-sm font-medium text-[#a3271f]">{seatsNote(sel)}</p>}
                 </div>
                 {opLink && <a href={opLink} target="_blank" rel="noreferrer" onClick={booked("price_card")} data-testid="go-to-operator-button"
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-coral py-3.5 text-[15px] font-semibold text-white transition-colors hover:brightness-[.88]">Book on {op.name} <ExternalLink size={15} /></a>}
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-coral py-3.5 text-[15px] font-semibold text-white transition-colors hover:brightness-[.88]">Book on {op.name} <ExternalLink size={15} /></a>}
                 <p className="mt-3 text-center font-['Caveat'] text-[19px] leading-tight text-[#5b6066]">
                   No payment on getPackd. Price read from their site {readWhen}.
                 </p>
-                {stale && <p className="mt-2 text-center text-sm text-[#a3271f]" data-testid="trip-stale">We couldn't read {op.name}'s site for {sel.last_verified_days} days, so this price may have changed. Check it on their site.</p>}
+                {stale && <p className="mt-2 text-center text-sm text-[#a3271f]" data-testid="trip-stale">We couldn't read {possessive(op.name)} site for {sel.last_verified_days} days, so this price may have changed. Check it on their site.</p>}
               </>}
             </div>
           </aside>
@@ -306,8 +308,8 @@ export default function TripDetail() {
           {/* not "Book on {name}": a long name broke the button into two cut-off lines. The name is in the header and in the
               hand-off dialog this opens */}
           {opLink && <a href={opLink} target="_blank" rel="noreferrer" onClick={booked("phone_bar")} data-testid="mobile-operator-button"
-            aria-label={`Book on ${op.name}'s site`}
-            className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-coral px-4 py-3 text-sm font-semibold leading-tight text-white">Book on their site <ExternalLink size={14} className="shrink-0" /></a>}
+            aria-label={`Book on ${possessive(op.name)} site`}
+            className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-2xl bg-coral px-4 py-3 text-sm font-semibold leading-tight text-white">Book on their site <ExternalLink size={14} className="shrink-0" /></a>}
         </div>
       )}
       <OffToOperator open={off} onOpenChange={setOff} trip={trip} dep={sel} destination={place} operator={op.name} />

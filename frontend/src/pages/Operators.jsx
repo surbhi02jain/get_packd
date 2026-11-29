@@ -13,6 +13,7 @@ import { http } from "@/lib/api";
 import { LABELS } from "@/lib/constants";
 import { compact, money } from "@/lib/format";
 import { useApp } from "@/context/AppState";
+import { usePageTitle } from "@/lib/pageTitle";
 
 // the order the categories appear in on the shared operator list
 const CATEGORIES = ["community", "trekking", "scuba", "women_specialist", "hostel", "aggregator", "legacy"];
@@ -33,7 +34,7 @@ function OperatorCard({ op }) {
           <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-full font-mono text-sm font-bold ${op.departures ? "bg-[#16181b] text-white" : "bg-muted text-muted-foreground"}`}>{initials(op.name)}</span>
           <div className="min-w-0 flex-1">
             <p className="line-clamp-2 font-display text-lg font-semibold leading-tight">{op.name}</p>
-            <p className="mt-0.5 text-[11px] font-medium uppercase tracking-[.1em] text-muted-foreground">{LABELS.op_type[op.category] || op.category}</p>
+            <p className="mt-0.5 text-[12px] font-medium uppercase tracking-[.1em] text-muted-foreground">{LABELS.op_type[op.category] || op.category}</p>
           </div>
           <ArrowUpRight size={18} className="shrink-0 -translate-x-1 translate-y-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100" />
         </div>
@@ -61,6 +62,7 @@ function OperatorCard({ op }) {
 }
 
 export default function Operators() {
+  usePageTitle("Operators");
   const { data, isLoading, isError } = useQuery({ queryKey: ["operators"], queryFn: () => http.get("/operators").then((r) => r.data) });
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
@@ -79,7 +81,7 @@ export default function Operators() {
         <Reveal delay={0.1}><p className="mx-auto mt-5 max-w-[560px] text-[15px] leading-relaxed text-[#5b6066]">The Indian companies running group trips, from creator communities to trekking specialists. We list them; we don't rate or vet them.</p></Reveal>
         <Reveal delay={0.2} className="mt-6 flex flex-wrap items-center justify-center gap-x-10 gap-y-2">
           {[[data?.total, "operators listed"], [data?.with_departures, "with live departures"]].map(([v, l]) => (
-            <span key={l} className="flex items-baseline gap-2.5"><span className="text-[30px] font-light leading-none text-[#16181b]"><Counter value={v} /></span><span className="text-[11px] uppercase tracking-[.14em] text-[#5f656b]">{l}</span></span>
+            <span key={l} className="flex items-baseline gap-2.5"><span className="text-[30px] font-light leading-none text-[#16181b]"><Counter value={v} /></span><span className="text-[12px] uppercase tracking-[.14em] text-[#5f656b]">{l}</span></span>
           ))}
         </Reveal>
       </section>
@@ -90,7 +92,7 @@ export default function Operators() {
             {tabs.map(([k, label, n]) => (
               <button key={k} data-testid={`operator-tab-${k}`} onClick={() => setCat(k)} className={`relative rounded-full border px-4 py-2 text-sm transition-colors ${cat === k ? "border-coral/70 font-semibold" : "border-border/70 bg-card/70 hover:border-foreground/30"}`}>
                 {cat === k && <motion.span layoutId="operator-tab-glow" className="absolute inset-0 rounded-full bg-gradient-to-br from-coral/20 to-coral/5" transition={{ type: "spring", stiffness: 300, damping: 30 }} />}
-                <span className="relative">{label} <span className="ml-1 font-mono text-[11px] text-muted-foreground">{n}</span></span>
+                <span className="relative">{label} <span className="ml-1 font-mono text-[12px] text-muted-foreground">{n}</span></span>
               </button>
             ))}
           </div>

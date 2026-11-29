@@ -56,7 +56,7 @@ function Flap({ text, width, delay }) {
   return (
     <span className="flex gap-[2px]">
       {[...shown].map((ch, k) => (
-        <span key={k} className="relative grid h-6 w-3 place-items-center rounded-[2px] border border-[#e2dccd] bg-[#fdfbf6] font-mono text-[10px] font-semibold text-[#1045f5] sm:h-8 sm:w-5 sm:rounded-[3px] sm:text-[13px]">
+        <span key={k} className="relative grid h-6 w-3 place-items-center rounded-[2px] border border-[#e2dccd] bg-[#fdfbf6] font-mono text-[12px] font-semibold text-[#1045f5] sm:h-8 sm:w-5 sm:rounded-[3px] sm:text-[13px]">
           {ch}
           <span className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-[#d8d2c4]" />
         </span>
@@ -90,10 +90,10 @@ export default function DeparturesBoard() {
     <section className="relative mx-auto max-w-[1200px] px-4 pt-28 sm:px-8" data-testid="departures-board">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div><InkLabel>Leaving soon</InkLabel><InkTitle className="mt-4" ink="board.">Departures</InkTitle></div>
-        <div className="text-right"><p className="text-[10px] uppercase tracking-[.3em] text-[#8d9296]">Local time</p><Clock /></div>
+        <div className="text-right"><p className="text-[12px] uppercase tracking-[.3em] text-[#8d9296]">Local time</p><Clock /></div>
       </div>
       <div className="mt-10 overflow-hidden rounded-sm border border-[#d8d2c4] bg-[#f6f2e9] p-3 shadow-soft sm:p-6">
-        <div className="flex gap-2 border-b border-[#d8d2c4] pb-3 sm:gap-4 text-[10px] uppercase tracking-[.3em] text-[#8d9296]">
+        <div className="flex gap-2 border-b border-[#d8d2c4] pb-3 sm:gap-4 text-[12px] uppercase tracking-[.3em] text-[#8d9296]">
           {cols.filter((c) => c.show).map((c) => <span key={c.h} className={`${c.cls} shrink-0`} style={colStyle(c)}>{c.h}</span>)}
         </div>
         <div className="divide-y divide-[#e6e0d2]">
@@ -106,7 +106,7 @@ export default function DeparturesBoard() {
             </Link>
           ))}
         </div>
-        <div className="mt-4 flex items-center justify-between text-[11px] text-[#8d9296]">
+        <div className="mt-4 flex items-center justify-between text-[12px] text-[#8d9296]">
           <span>Soonest departures from every operator · tap a row for the trip</span>
           <span className="font-mono">{page + 1}/{pages}</span>
         </div>

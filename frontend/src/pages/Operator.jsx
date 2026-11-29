@@ -3,13 +3,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, X, Star, Globe2, Instagram } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import DepartureCard from "@/components/DepartureCard";
+import TripTile from "@/components/TripTile";
 import { VerifiedStamp, followerNote, RatingBadges, RATING_SOURCES } from "@/components/TripBits";
 import { CompareTray } from "@/components/Overlays";
 import { SampleBadge } from "@/components/Motion";
 import { http } from "@/lib/api";
 import { LABELS } from "@/lib/constants";
 import { compact } from "@/lib/format";
+import { usePageTitle } from "@/lib/pageTitle";
 
 const CHECKS = [["registration", "Business registration checked"], ["gst", "GST number verified"], ["leaders_checked", "Trip leaders background-checked"], ["refund_history", "Clean refund history"]];
 
@@ -43,7 +44,7 @@ function ExternalReviews({ op }) {
             <p className="mt-2 text-[#16181b]" aria-label={`${r.rating} of 5`}>{stars(r.rating)}</p>
             {r.title && <p className="mt-1 font-semibold">{r.title}</p>}
             <p className="mt-1 line-clamp-6 whitespace-pre-line text-muted-foreground">{r.text}</p>
-            <p className="mt-2 text-[11px] text-muted-foreground">
+            <p className="mt-2 text-[12px] text-muted-foreground">
               {r.url ? <a href={r.url} target="_blank" rel="noreferrer" className="underline">on {RATING_SOURCES[r.source]}</a> : `on ${RATING_SOURCES[r.source]}`}
             </p>
           </article>
@@ -56,6 +57,7 @@ function ExternalReviews({ op }) {
 export default function Operator() {
   const { id } = useParams();
   const { data, isLoading, isError } = useQuery({ queryKey: ["op", id], queryFn: () => http.get(`/operators/${id}`).then((r) => r.data) });
+  usePageTitle(data?.operator?.name);
   // an address with no operator behind it says so, instead of loading forever
   if (isError) return <div className="min-h-screen"><Navbar /><p className="p-20 text-center" data-testid="operator-not-found">Operator not found. <Link to="/operators" className="underline">See all operators</Link></p><Footer /></div>;
   if (isLoading || !data) return <div className="min-h-screen"><Navbar /><div className="shimmer m-8 h-64 rounded-[28px]" /></div>;
@@ -116,9 +118,10 @@ export default function Operator() {
         </div>}
         <ExternalReviews op={op} />
         <section>
-          <h2 className="font-display text-3xl">Upcoming departures <span className="text-muted-foreground">({departures.length})</span></h2>
+          <h2 className="text-[26px] font-light leading-tight text-[#16181b]">Upcoming departures <span className="text-muted-foreground">({departures.length})</span></h2>
           {departures.length === 0 && <p className="mt-4 text-muted-foreground" data-testid="operator-no-departures">We don't have this operator's departures yet. {op.website && <a href={op.website} target="_blank" rel="noreferrer" className="underline">See their trips on their website.</a>}</p>}
-          <div className="mt-5 space-y-5">{departures.slice(0, 12).map((c) => <DepartureCard key={c.dep_id} card={c} />)}</div>
+          {/* the same trip cards as Explore and the trip page */}
+          <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-6 gap-y-10">{departures.slice(0, 12).map((c) => <TripTile key={c.dep_id} card={c} />)}</div>
           {departures.length > 12 && <Link to={`/search?operator=${op.id}`} className="mt-4 inline-block underline" data-testid="operator-see-all">See all {departures.length} departures</Link>}
         </section>
         {reviews.length > 0 && <section className="rounded-[28px] bg-card p-6 shadow-soft">

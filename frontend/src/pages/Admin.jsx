@@ -7,6 +7,7 @@ import Navbar from "@/components/Navbar";
 import { useMeta } from "@/components/SearchBar";
 import { http } from "@/lib/api";
 import { LABELS, STYLES } from "@/lib/constants";
+import { usePageTitle } from "@/lib/pageTitle";
 
 const inp = "w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-coral";
 
@@ -22,7 +23,7 @@ function Login({ onToken }) {
       <p className="font-display text-3xl">Admin</p>
       <input data-testid="admin-username" className={inp} placeholder="Username" value={u} onChange={(e) => setU(e.target.value)} />
       <input data-testid="admin-password" type="password" className={inp} placeholder="Password" value={p} onChange={(e) => setP(e.target.value)} />
-      <button data-testid="admin-login-submit" className="w-full rounded-xl bg-coral py-2.5 font-semibold text-white">Sign in</button>
+      <button data-testid="admin-login-submit" className="w-full rounded-2xl bg-coral py-2.5 font-semibold text-white">Sign in</button>
     </form>
   );
 }
@@ -46,6 +47,7 @@ function Form({ fields, onSubmit, testId, submit }) {
 }
 
 export default function Admin() {
+  usePageTitle("Admin");
   const [token, setToken] = useState(() => sessionStorage.getItem("wf_admin"));
   const qc = useQueryClient();
   const { data: meta } = useMeta();

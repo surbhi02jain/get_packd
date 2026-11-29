@@ -23,7 +23,7 @@ function Opt({ id, label, count, checked, onChange }) {
     <label className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1 text-sm transition-colors hover:bg-muted ${dis ? "opacity-40" : ""}`}>
       <Checkbox data-testid={id} checked={checked} disabled={dis} onCheckedChange={onChange} />
       <span className="flex-1 truncate">{label}</span>
-      <span className="font-mono text-[11px] text-muted-foreground" data-testid={`${id}-count`}>{count ?? ""}</span>
+      <span className="font-mono text-[12px] text-muted-foreground" data-testid={`${id}-count`}>{count ?? ""}</span>
     </label>
   );
 }
@@ -83,7 +83,7 @@ export default function FilterRail({ facets = {}, params, update, bounds, hide =
   };
   const boolRow = (k) => (
     <label key={k} className="flex items-center justify-between gap-2 px-1 py-1.5 text-sm">
-      <span>{LABELS[k][1]} <span className="font-mono text-[11px] text-muted-foreground">{facets[k]?.["1"] ?? ""}</span></span>
+      <span>{LABELS[k][1]} <span className="font-mono text-[12px] text-muted-foreground">{facets[k]?.["1"] ?? ""}</span></span>
       <Switch data-testid={`filter-${k}-switch`} checked={params[k] === "1"} onCheckedChange={(c) => update({ [k]: c ? "1" : null })} />
     </label>
   );
@@ -102,7 +102,7 @@ export default function FilterRail({ facets = {}, params, update, bounds, hide =
         <RangeSlider testId="filter-price-slider" min={0} max={steps.length - 1} step={1}
           value={[stepIndex(steps, +(params.min_price || 0)), stepIndex(steps, +(params.max_price || pMax))]}
           fmt={(i) => shortMoney(steps[i], currency)} onCommit={([a, b]) => update({ min_price: steps[a] > 0 ? steps[a] : null, max_price: steps[b] < pMax ? steps[b] : null })} />
-        <p className="px-1 pt-1 text-[11px] text-muted-foreground">Range from {shortMoney(pMin, currency)}</p>
+        <p className="px-1 pt-1 text-[12px] text-muted-foreground">Range from {shortMoney(pMin, currency)}</p>
       </div>
     ),
     seats: (

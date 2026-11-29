@@ -5,6 +5,7 @@ import { Reveal } from "@/components/Decor";
 import { InkLabel, InkTitle } from "@/components/Ink";
 import { PassportStamp } from "@/components/Stamp";
 import { SKETCHES, thumb } from "@/lib/sketches";
+import { usePageTitle } from "@/lib/pageTitle";
 
 // About us, as a page of the same travel journal as the home page. It only says what the rest of the site doesn't:
 // who getPackd is for, why it exists, and how the listings are kept current (the importer re-reads every operator's
@@ -61,6 +62,7 @@ function Tag({ value, label, tilt, delay }) {
 }
 
 export default function About() {
+  usePageTitle("About us");
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative isolate min-h-screen overflow-x-clip bg-[#f8f4ec]">

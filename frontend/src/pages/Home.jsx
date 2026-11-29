@@ -15,6 +15,7 @@ const Sketchbook = lazy(() => import("@/components/Sketchbook"));
 import Journal from "@/components/Journal";
 import { http } from "@/lib/api";
 import { SKETCHES } from "@/lib/sketches";
+import { usePageTitle } from "@/lib/pageTitle";
 
 const searchFor = (d) => `/search?q=${encodeURIComponent(d.destination)}`;
 
@@ -102,7 +103,7 @@ function Hero({ dests, stats }) {
           <AnimatePresence mode="wait">
             {cur && (
               <motion.div key={cur.slug} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
-                <Link to={searchFor(cur)} data-testid="hero-place" title={cur.credit ? `Sketched from a photo by ${cur.credit.by} (${cur.credit.license})` : undefined} className="text-[11px] uppercase tracking-[.14em] text-[#5f656b] transition-colors hover:text-[#16181b] sm:text-[12px]">{cur.label}</Link>
+                <Link to={searchFor(cur)} data-testid="hero-place" title={cur.credit ? `Sketched from a photo by ${cur.credit.by} (${cur.credit.license})` : undefined} className="text-[12px] uppercase tracking-[.14em] text-[#5f656b] transition-colors hover:text-[#16181b] sm:text-[12px]">{cur.label}</Link>
               </motion.div>
             )}
           </AnimatePresence>
@@ -130,6 +131,10 @@ function Hero({ dests, stats }) {
 }
 
 // ---------- on phones: where groups are going ----------
+// every place with a sketchbook landmark has its watercolour saved at card size (public/watercolors/<slug>.webp, painted
+// once with the book's own shader), so the cards keep the book's look without loading three.js
+const PAINTED = new Set(SKETCHES.map((s) => s.dest));
+
 /**
  * In the book's place on a phone: the places with the most trips coming up, as cards to swipe through, each with its
  * lowest price and how many departures it has. A tap opens that place's trips. Grey cards hold the space while loading.
@@ -138,24 +143,27 @@ function DestinationRow({ dests }) {
   const { currency } = useApp();
   const list = useMemo(() => [...dests].sort((a, b) => b.count - a.count).slice(0, 12), [dests]);
   const card = "w-[42%] shrink-0 snap-start transition-opacity active:opacity-80";
+  // grey placeholders while loading match the paper the paintings sit on
   return (
     <section className="mt-8 w-full text-left" data-testid="home-destinations">
       <div className="flex items-baseline justify-between">
         <h2 className="text-[17px] font-semibold">Where groups are going</h2>
-        <Link to="/search" className="text-[14px] font-medium text-coral" data-testid="home-destinations-all">See all</Link>
+        <Link to="/search" className="-my-2 py-2 text-[14px] font-medium text-coral" data-testid="home-destinations-all">See all</Link>
       </div>
       <div className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
         {list.length ? list.map((d) => (
           // by destination too, so the trips shown are the ones counted on the card (the name alone matches more)
           <Link key={d.slug} to={`${searchFor(d)}&dest=${d.slug}`} className={card} data-testid={`home-dest-${d.slug}`}>
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#e7dece]">
-              <TripPhoto src={d.image} dest={d.slug} seed={d.slug} alt="" loading="lazy" className="h-full w-full object-cover" />
-              <span className="absolute left-2 top-2 rounded-full bg-[#fffdf9]/95 px-2.5 py-1 text-[11.5px] font-semibold leading-none text-[#16181b] shadow-[0_1px_3px_rgba(0,0,0,.15)]">{d.count} {d.count === 1 ? "departure" : "departures"}</span>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-[6px] bg-[#f1ebdf] shadow-[0_1px_2px_rgba(60,45,20,.1),0_8px_16px_-10px_rgba(60,45,20,.35)]">
+              {PAINTED.has(d.slug)
+                ? <img src={`${process.env.PUBLIC_URL}/watercolors/${d.slug}.webp`} alt="" loading="lazy" width="480" height="600" className="h-full w-full object-cover" />
+                : <TripPhoto src={d.image} dest={d.slug} seed={d.slug} alt="" loading="lazy" className="h-full w-full object-cover" />}
+              <span className="absolute left-2 top-2 rounded-full bg-[#fffdf9]/95 px-2.5 py-1 text-[12px] font-semibold leading-none text-[#16181b] shadow-[0_1px_3px_rgba(0,0,0,.15)]">{d.count} {d.count === 1 ? "departure" : "departures"}</span>
             </div>
             <p className="mt-2 truncate text-[15px] font-semibold">{d.destination}</p>
             <p className="truncate text-[13px] text-[#5b6066]">from {money(d.min_price, currency, d.dtype === "international", true)}</p>
           </Link>
-        )) : [0, 1, 2].map((i) => <div key={i} className={`${card} aspect-[4/5] animate-pulse rounded-2xl bg-[#e7dece]`} />)}
+        )) : [0, 1, 2].map((i) => <div key={i} className={`${card} aspect-[4/5] animate-pulse rounded-[6px] bg-[#ebe3d3]`} />)}
       </div>
     </section>
   );
@@ -187,6 +195,7 @@ function WhereNext({ className = "", testId, atTop = false, stats }) {
 }
 
 export default function Home() {
+  usePageTitle(null);
   useInkPage();
   const { data } = useQuery({ queryKey: ["home"], queryFn: () => http.get("/home").then((r) => r.data) });
   const dests = data?.destinations || [];

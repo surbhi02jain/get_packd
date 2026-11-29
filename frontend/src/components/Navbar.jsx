@@ -87,7 +87,7 @@ export default function Navbar({ overlay, children }) {
           {!hidden("alerts") && <Link to="/alerts" data-testid="nav-alerts-link" className={iconBtn} aria-label="Alerts"><Bell size={18} /></Link>}
           <Link to="/shortlist" data-testid="nav-shortlist-link" className={`${iconBtn} ${phoneTabs}`} aria-label="Shortlist">
             <Heart size={18} />
-            {hearts.length > 0 && <span data-testid="nav-shortlist-count" className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-1 text-[10px] font-bold text-white">{hearts.length}</span>}
+            {hearts.length > 0 && <span data-testid="nav-shortlist-count" className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-1 text-[12px] font-bold text-white">{hearts.length}</span>}
           </Link>
           {/* the account: "log in", or your initial; on phones both live in the menu */}
           {checking ? <span className="hidden h-9 w-9 md:block" />

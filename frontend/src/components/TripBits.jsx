@@ -24,7 +24,7 @@ export function TruePricePopover({ card, testId }) {
     <Popover>
       <PopoverTrigger asChild>
         <button data-testid={testId || `true-price-info-${card.dep_id}`} onClick={(e) => e.stopPropagation()} aria-label="How we calculated this"
-          className="inline-grid h-5 w-5 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+          className="relative inline-grid h-5 w-5 place-items-center rounded-full text-muted-foreground transition-colors after:absolute after:-inset-2 after:content-[''] hover:bg-muted hover:text-foreground">
           <Info size={14} />
         </button>
       </PopoverTrigger>
@@ -113,7 +113,7 @@ export function AgeBar({ range, median }) {
         <div className="absolute h-1.5 rounded-full bg-[#16181b]/60" style={{ left: pos(range[0]), width: `calc(${pos(range[1])} - ${pos(range[0])})` }} />
         <div className="absolute -top-[3px] h-3 w-3 -translate-x-1/2 rounded-full border-2 border-white bg-midnight dark:border-midnight dark:bg-sand" style={{ left: pos(median) }} />
       </div>
-      <p className="mt-1 font-mono text-[10px] text-muted-foreground">ages {range[0]}–{range[1]} · med {median}</p>
+      <p className="mt-1 font-mono text-[12px] text-muted-foreground">ages {range[0]}–{range[1]} · med {median}</p>
     </div>
   );
 }
@@ -126,7 +126,7 @@ export function GenderBar({ split }) {
       <div className="flex h-1.5 overflow-hidden rounded-full bg-sky-300/70">
         <div className="h-full bg-[#16181b]/70" style={{ width: `${f}%` }} />
       </div>
-      <p className="mt-1 font-mono text-[10px] text-muted-foreground">{f}% women · {100 - f}% men</p>
+      <p className="mt-1 font-mono text-[12px] text-muted-foreground">{f}% women · {100 - f}% men</p>
     </div>
   );
 }

@@ -24,7 +24,7 @@ export const HIDDEN = {
 export const hidden = (feature) => HIDDEN.features.includes(feature);
 
 export const STYLES = {
-  hiking: { label: "Hiking & trekking", icon: Mountain, color: "#15803D", anim: "hiker" },
+  hiking: { label: "Hiking & trekking", icon: Mountain, color: "#166534", anim: "hiker" },
   offbeat: { label: "Offbeat", icon: Compass, color: "#475569", anim: "sunrise" },
   luxury: { label: "Luxury", icon: Gem, color: "#BE185D", anim: "sparkle" },
   backpacking: { label: "Budget backpacking", icon: Backpack, color: "#0D9488" },

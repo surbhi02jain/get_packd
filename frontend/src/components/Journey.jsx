@@ -83,7 +83,7 @@ function LiveWindow({ world, view, label, className = "" }) {
   useEffect(() => (world && ref.current ? world.watch(ref.current, view) : undefined), [world, view]);
   return (
     <div ref={ref} data-live-window className={`relative border border-[#16181b]/60 shadow-[0_24px_48px_-24px_rgba(22,24,27,.45)] ${className}`}>
-      <span className="absolute bottom-0 left-0 flex items-center gap-2 bg-[#f6f2e9] px-3 py-1.5 text-[10px] uppercase tracking-[.3em] text-[#5b6066]">
+      <span className="absolute bottom-0 left-0 flex items-center gap-2 bg-[#f6f2e9] px-3 py-1.5 text-[12px] uppercase tracking-[.3em] text-[#5b6066]">
         <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#c9302a]" />Live · {label}
       </span>
     </div>
@@ -143,7 +143,7 @@ function Place({ place, dests, world, flip }) {
         <Reveal delay={0.12}>
           <dl className="mt-7 grid grid-cols-3 border-y border-[#d8d2c4] py-4">
             {[[departures.toLocaleString("en-IN"), "Departures"], [all.length, "Places"], [from ? short(from) : "–", "From"]].map(([v, l]) => (
-              <div key={l}><dt className="text-[10px] uppercase tracking-[.3em] text-[#8d9296]">{l}</dt><dd className="mt-1 text-2xl font-light">{v}</dd></div>
+              <div key={l}><dt className="text-[12px] uppercase tracking-[.3em] text-[#8d9296]">{l}</dt><dd className="mt-1 text-2xl font-light">{v}</dd></div>
             ))}
           </dl>
         </Reveal>
@@ -254,7 +254,7 @@ export default function Journey({ dests, stats, onReady }) {
                 <li key={c.key}>
                   <button onClick={() => sections.current[i]?.scrollIntoView({ behavior: "smooth", block: "center" })}
                     aria-label={c.name} title={c.name}
-                    className={`text-[10px] tracking-[.2em] transition-colors ${i === active ? "text-[#1045f5]" : "text-[#8d9296] hover:text-[#16181b]"}`}>{c.no}</button>
+                    className={`text-[12px] tracking-[.2em] transition-colors ${i === active ? "text-[#1045f5]" : "text-[#8d9296] hover:text-[#16181b]"}`}>{c.no}</button>
                 </li>
               ))}
             </ol>

@@ -152,18 +152,18 @@ function Ticket({ c, i }) {
       <Link to={`/trip/${c.trip_id}?dep=${encodeURIComponent(c.dep_id)}`} data-testid={`ticket-${c.dep_id}`} className="relative flex h-full rounded-[4px]"
         style={{ background: `${GRAIN}, ${PAPER}`, WebkitMask: BITES, mask: BITES }}>
         <div className="flex shrink-0 flex-col items-center justify-center py-5 text-center" style={{ width: STUB }}>
-          <span className="text-[11px] tracking-[.12em] text-[#5f656b]">{MON[date.getMonth()]}</span>
+          <span className="text-[12px] tracking-[.12em] text-[#5f656b]">{MON[date.getMonth()]}</span>
           <span className="mt-1 font-['Jost'] text-[44px] font-light leading-none text-coral">{date.getDate()}</span>
-          <span className="mt-1.5 text-[11px] tracking-[.12em] text-[#5f656b]">{DAY[date.getDay()]}</span>
+          <span className="mt-1.5 text-[12px] tracking-[.12em] text-[#5f656b]">{DAY[date.getDay()]}</span>
         </div>
         <span aria-hidden className="absolute bottom-3 top-3 border-l-[1.5px] border-dashed border-[#d3cbbb]" style={{ left: STUB }} />
         <div className="flex min-w-0 flex-1 flex-col px-5 py-4">
-          <span className="truncate text-[11px] uppercase tracking-[.12em] text-[#5f656b]">{c.destination}</span>
+          <span className="truncate text-[12px] uppercase tracking-[.12em] text-[#5f656b]">{c.destination}</span>
           <span className="mt-1.5 line-clamp-2 text-[16.5px] leading-snug text-[#16181b]">{c.title}</span>
           <span className="mt-1.5 truncate text-[12.5px] text-[#6b7075]">{c.op?.name} · {c.duration} days</span>
           <span className="mt-auto flex items-end justify-between gap-2 pt-3">
             <span className="text-[19px] font-medium tabular-nums text-[#16181b]">{c.price_from ? "from " : ""}{money(c.true_price, currency, true)}{c.gst_extra && <span className="text-[12px] text-[#6b7075]"> + 5% GST</span>}</span>
-            {note && <span className="-rotate-6 rounded-[3px] border-[1.5px] px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-[.16em] mix-blend-multiply" style={{ color: RED, borderColor: RED }}>{note}</span>}
+            {note && <span className="-rotate-6 rounded-[3px] border-[1.5px] px-1.5 py-0.5 text-[12px] font-semibold uppercase tracking-[.16em] mix-blend-multiply" style={{ color: RED, borderColor: RED }}>{note}</span>}
           </span>
         </div>
       </Link>

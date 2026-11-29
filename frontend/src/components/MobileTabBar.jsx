@@ -33,7 +33,7 @@ export default function MobileTabBar() {
   }, [account]);
 
   if (!shown) return null;
-  const tab = (on) => `relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors active:bg-black/[.04] ${on ? "text-coral" : "text-[#5b6066]"}`;
+  const tab = (on) => `relative flex flex-1 flex-col items-center justify-center gap-1 text-[12px] font-medium transition-colors active:bg-black/[.04] ${on ? "text-coral" : "text-[#5b6066]"}`;
   return (
     <nav ref={box} aria-label="Main" data-testid="mobile-tabbar"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e7dece] bg-[#fffdf9]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
@@ -44,12 +44,12 @@ export default function MobileTabBar() {
         </NavLink>
         <NavLink to="/shortlist" data-testid="tab-shortlist" className={({ isActive }) => tab(isActive)}>
           <Heart size={22} strokeWidth={1.8} aria-hidden />Shortlist
-          {hearts.length > 0 && <span data-testid="tab-shortlist-count" className="absolute left-1/2 top-2 ml-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-1 text-[10px] font-bold text-white">{hearts.length}</span>}
+          {hearts.length > 0 && <span data-testid="tab-shortlist-count" className="absolute left-1/2 top-2 ml-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-1 text-[12px] font-bold text-white">{hearts.length}</span>}
         </NavLink>
         {checking ? <span className="flex-1" />
           : user ? (
             <button type="button" data-testid="tab-account" onClick={() => setAccount((a) => !a)} aria-expanded={account} className={tab(account)}>
-              <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#16181b] text-[11px] text-white">{user.name?.trim()?.[0]?.toUpperCase() || "?"}</span>You
+              <span className="grid h-[22px] w-[22px] place-items-center rounded-full bg-[#16181b] text-[12px] text-white">{user.name?.trim()?.[0]?.toUpperCase() || "?"}</span>You
             </button>
           ) : (
             <NavLink to="/login" state={{ from: pathname + search }} data-testid="tab-login" className={({ isActive }) => tab(isActive)}>

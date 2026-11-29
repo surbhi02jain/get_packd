@@ -58,10 +58,10 @@ export function PriceStrip({ data, season, params, update }) {
           const cheapest = r.min_price === min;
           return (
             <button key={keyOf(r)} data-testid={`price-strip-bar-${keyOf(r)}`} onClick={() => pick(r)} title={`${r.count} departures`} className="group flex min-w-[44px] flex-1 flex-col items-center justify-end gap-1">
-              <span className={`font-mono text-[10px] ${cheapest ? "font-bold text-mint" : "text-muted-foreground"}`}>{short(r.min_price)}</span>
+              <span className={`font-mono text-[12px] ${cheapest ? "font-bold text-mint" : "text-muted-foreground"}`}>{short(r.min_price)}</span>
               <span style={{ height: h }}
                 className={`w-full rounded-t-lg transition-colors ${active(r) ? "bg-coral" : cheapest ? "bg-mint" : "bg-midnight/15 group-hover:bg-coral/60 dark:bg-sand/20"}`} />
-              <span className="whitespace-nowrap font-mono text-[10px] text-muted-foreground">{mode === "weeks" ? fmtDay(r.week) : monthName(r.month)}</span>
+              <span className="whitespace-nowrap font-mono text-[12px] text-muted-foreground">{mode === "weeks" ? fmtDay(r.week) : monthName(r.month)}</span>
               {season && <SeasonDot kind={monthKind(season, Number(keyOf(r).slice(5, 7)))} />}
             </button>
           );

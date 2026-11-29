@@ -52,12 +52,12 @@ export function SeasonStrip({ season, departures, selected }) {
               className={`flex flex-col items-center gap-0.5 rounded-xl px-1 py-2 text-center ${kind ? TONE[kind] : "bg-muted"} ${m === selMonth ? "ring-2 ring-coral" : ""}`}
               title={`${label}: ${kind === "best" ? "best season" : kind === "off" ? season.off_why.toLowerCase() : "fine to go"}${runs ? `, ${runs.count} departure${runs.count > 1 ? "s" : ""} from ${short(runs.min)}` : ""}`}>
               <span className="text-xs font-semibold">{label}</span>
-              <span className="font-mono text-[10px]">{runs ? short(runs.min) : "–"}</span>
+              <span className="font-mono text-[12px]">{runs ? short(runs.min) : "–"}</span>
             </div>
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap gap-4 text-[12px] text-muted-foreground">
         <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-mint/40" /> Best season</span>
         {season.off.length > 0 && <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-[#c9302a]/30" /> {season.off_why}</span>}
         <span>Prices are this trip's lowest that month · – means no departure</span>

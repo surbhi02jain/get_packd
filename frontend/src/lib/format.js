@@ -31,6 +31,8 @@ export const iso = (date) => {
   return z.toISOString().slice(0, 10);
 };
 /** Today in India (where the trips leave from), as yyyy-mm-dd. */
+// "Himtrek's", but "F5 Escapes'" for a name ending in s
+export const possessive = (name) => (/s$/i.test(name) ? `${name}'` : `${name}'s`);
 export const todayIso = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 export const monthName = (ym) => { const [y, m] = ym.split("-"); return `${M[+m - 1]} ${y.slice(2)}`; };
 

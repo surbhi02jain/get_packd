@@ -24,7 +24,7 @@ export function CompareTray() {
             {/* on phones the tray is one short row; the trip thumbnails only show from tablet width up */}
             <div className="min-w-0 flex-1 pl-2 sm:flex-none">
               <p className="text-sm font-semibold">Compare trips <span className="font-mono text-xs text-[#aab5e4]">{n}/4</span></p>
-              <p className="hidden text-[11px] text-sand/60 sm:block" data-testid="compare-tray-hint">{ready ? "See them side by side" : "Tick one more trip to compare"}</p>
+              <p className="hidden text-[12px] text-sand/60 sm:block" data-testid="compare-tray-hint">{ready ? "See them side by side" : "Tick one more trip to compare"}</p>
             </div>
             <div className="hidden min-w-0 flex-1 gap-2 overflow-x-auto no-scrollbar sm:flex">
               {compare.map((c) => (
@@ -34,7 +34,7 @@ export function CompareTray() {
                   <button data-testid={`compare-tray-remove-${c.dep_id}`} onClick={() => toggleCompare(c)} aria-label={`Remove ${c.title}`} className="rounded-full p-0.5 hover:bg-white/15"><X size={14} /></button>
                 </div>
               ))}
-              {[...Array(4 - n)].map((_, i) => <div key={i} className="hidden h-11 w-20 shrink-0 place-items-center rounded-2xl border border-dashed border-white/20 text-[10px] text-sand/40 lg:grid">+ add</div>)}
+              {[...Array(4 - n)].map((_, i) => <div key={i} className="hidden h-11 w-20 shrink-0 place-items-center rounded-2xl border border-dashed border-white/20 text-[12px] text-sand/40 lg:grid">+ add</div>)}
             </div>
             <button data-testid="compare-tray-clear" onClick={() => setCompare([])} className="shrink-0 text-xs underline">Clear</button>
             {ready ? (

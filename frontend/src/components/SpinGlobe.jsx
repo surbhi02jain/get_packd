@@ -162,7 +162,7 @@ export default function SpinGlobe({ dests }) {
               {pick && shown && (
                 <motion.div key={pick.key} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45 }}
                   className="rounded-sm border border-[#d8d2c4] bg-[#f6f2e9] p-5 shadow-soft" data-testid="spin-result">
-                  <p className="text-[10px] uppercase tracking-[.3em] text-[#c9302a]">You're going to</p>
+                  <p className="text-[12px] uppercase tracking-[.3em] text-[#c9302a]">You're going to</p>
                   <p className="mt-1 text-5xl font-light">{pick.dest.destination}</p>
                   <p className="mt-1 text-sm text-[#5b6066]">{pick.total} departure{pick.total === 1 ? "" : "s"} · from {short(pick.dest.min_price)}</p>
                   {pick.fact && <p className="mt-3 flex gap-2 rounded-sm bg-[#f2c14e]/25 px-3 py-2 text-sm" data-testid="spin-fact"><Sparkles size={15} className="mt-0.5 shrink-0 text-[#b98a12]" /><span><b className="font-semibold">Did you know?</b> {pick.fact}</span></p>}

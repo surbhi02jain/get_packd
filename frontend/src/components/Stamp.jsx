@@ -83,7 +83,7 @@ export function PackingList({ items, destination, month }) {
           </motion.li>
         ))}
       </ul>
-      <p className="mt-3 text-[11px] text-muted-foreground">A general list for the place and season. Check the operator's own kit list too.</p>
+      <p className="mt-3 text-[12px] text-muted-foreground">A general list for the place and season. Check the operator's own kit list too.</p>
     </motion.div>
   );
 }
