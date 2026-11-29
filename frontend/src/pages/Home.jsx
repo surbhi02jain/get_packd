@@ -4,7 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SearchBar from "@/components/SearchBar";
+import SearchBar, { useNarrow } from "@/components/SearchBar";
+import TripPhoto from "@/components/TripPhoto";
+import { useApp } from "@/context/AppState";
+import { money } from "@/lib/format";
 import { Reveal } from "@/components/Decor";
 import { InkTitle, useInkPage } from "@/components/Ink";
 // the 3D book (three.js) downloads on its own, so the headline and search show while it loads
@@ -28,6 +31,7 @@ function Hero({ dests, stats }) {
   const ref = useRef(null);
   const nav = useNavigate();
   const reduced = useReducedMotion();
+  const phone = useNarrow();
   // a landmark for every destination that has departures (lib/sketches.js), alternating between abroad and India
   const spreads = useMemo(() => {
     const by = new Map(dests.map((d) => [d.slug, d]));
@@ -57,10 +61,10 @@ function Hero({ dests, stats }) {
   // the book leafs on by itself, counting from when a page is shown; any turn by hand restarts the wait. It stops for
   // the pause button, while the pointer is on the book, and with reduced motion
   useEffect(() => {
-    if (n < 2 || reduced || paused || hovering) return undefined;
+    if (n < 2 || reduced || paused || hovering || phone) return undefined;
     const t = setTimeout(() => step(1), AUTO_MS);
     return () => clearTimeout(t);
-  }, [idx, shownIdx, n, reduced, paused, hovering, step]);
+  }, [idx, shownIdx, n, reduced, paused, hovering, phone, step]);
   useEffect(() => {
     const onKey = (e) => {
       const r = ref.current?.getBoundingClientRect();
@@ -74,10 +78,10 @@ function Hero({ dests, stats }) {
 
   return (
     <section ref={ref} data-testid="home-hero" className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden bg-[#f8f4ec] max-md:min-h-0">
+      {/* on phones the destination cards (in the column below) take the book's place, and three.js never loads */}
+      {!phone && (<>
       {/* the stage: the book, the name out of focus behind it, an arrow either side and the place underneath */}
-      {/* on phones the book's size is set by the screen's width, so extra height is only empty paper: a fixed 400px
-          stage keeps the same book */}
-      <div className="relative h-[400px] shrink-0 sm:h-[66svh] sm:min-h-[470px]">
+      <div className="relative h-[66svh] min-h-[470px] shrink-0">
         {/* the name, out of focus behind the book: decoration (the page's heading is the line under the book) */}
         <p aria-hidden className={`pointer-events-none absolute inset-x-0 select-none text-center font-['Jost'] font-medium leading-none tracking-[.01em] text-coral/75 blur-[7px] transition-opacity duration-700 ${box ? "" : "opacity-0"}`}
           style={{ top: box ? box.top - nameSize * (narrow ? 0.85 : 0.6) : 0, fontSize: nameSize || "12vw" }}>getPackd</p>
@@ -110,14 +114,48 @@ function Hero({ dests, stats }) {
           )}
         </div>
       </div>
+      </>)}
 
       {/* where to next, and the search: on phones the headline comes before the book (their search is the pill at the top) */}
       <div className="relative z-20 mx-auto flex w-full max-w-[1200px] flex-1 flex-col items-center px-4 pt-6 max-md:order-first max-md:flex-none sm:px-8">
         <WhereNext className="w-full" testId="hero-what" atTop stats={stats} />
+        {phone && <DestinationRow dests={dests} />}
         <button onClick={() => document.getElementById("home-below")?.scrollIntoView({ behavior: "smooth" })} data-testid="hero-scroll" aria-label="Scroll down"
           className="mt-auto p-2 pb-6 pt-8 text-[#a8acaf] transition-colors hover:text-[#16181b] max-md:hidden">
           <svg viewBox="0 0 30 16" className="h-4 w-[30px]" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden><path d="M1 1 L15 8 L29 1 M1 8 L15 15 L29 8" /></svg>
         </button>
+      </div>
+    </section>
+  );
+}
+
+// ---------- on phones: where groups are going ----------
+/**
+ * In the book's place on a phone: the places with the most trips coming up, as cards to swipe through, each with its
+ * lowest price and how many departures it has. A tap opens that place's trips. Grey cards hold the space while loading.
+ */
+function DestinationRow({ dests }) {
+  const { currency } = useApp();
+  const list = useMemo(() => [...dests].sort((a, b) => b.count - a.count).slice(0, 12), [dests]);
+  const card = "w-[42%] shrink-0 snap-start";
+  return (
+    <section className="mt-8 w-full text-left" data-testid="home-destinations">
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-[17px] font-semibold">Where groups are going</h2>
+        <Link to="/search" className="text-[14px] font-medium text-coral" data-testid="home-destinations-all">See all</Link>
+      </div>
+      <div className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
+        {list.length ? list.map((d) => (
+          // by destination too, so the trips shown are the ones counted on the card (the name alone matches more)
+          <Link key={d.slug} to={`${searchFor(d)}&dest=${d.slug}`} className={card} data-testid={`home-dest-${d.slug}`}>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-[#e7dece]">
+              <TripPhoto src={d.image} dest={d.slug} seed={d.slug} alt="" loading="lazy" className="h-full w-full object-cover" />
+              <span className="absolute left-2 top-2 rounded-full bg-[#fffdf9]/95 px-2.5 py-1 text-[11.5px] font-semibold leading-none text-[#16181b] shadow-[0_1px_3px_rgba(0,0,0,.15)]">{d.count} {d.count === 1 ? "departure" : "departures"}</span>
+            </div>
+            <p className="mt-2 truncate text-[15px] font-semibold">{d.destination}</p>
+            <p className="truncate text-[13px] text-[#5b6066]">from {money(d.min_price, currency, d.dtype === "international", true)}</p>
+          </Link>
+        )) : [0, 1, 2].map((i) => <div key={i} className={`${card} aspect-[4/5] animate-pulse rounded-2xl bg-[#e7dece]`} />)}
       </div>
     </section>
   );

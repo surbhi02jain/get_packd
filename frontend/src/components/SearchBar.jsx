@@ -29,8 +29,8 @@ export const budgetLabel = (lo, hi, currency = "inr") => {
   return lo && hi ? `${m(lo)}–${m(hi)}` : hi ? `Up to ${m(hi)}` : lo ? `From ${m(lo)}` : null;
 };
 
-// a phone gets one month in the calendar, so it fits on the screen
-function useNarrow() {
+// a phone (under 768px): one month in the calendar, so it fits on the screen; the home page's destination cards
+export function useNarrow() {
   const q = "(max-width: 767px)";
   const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
   useEffect(() => {
@@ -154,6 +154,8 @@ export default function SearchBar({ initial = {}, variant = "hero", onSearch, on
 
   const go = (patch) => {
     setSheet(null);
+    // a new place replaces a destination picked elsewhere (the home page's cards link with `dest`)
+    if ("q" in patch && (patch.q || null) !== (initial.q || null)) patch = { ...patch, dest: null };
     if (onSearch) onSearch(patch);
     else nav(`/search?${qs(patch)}`);
   };
