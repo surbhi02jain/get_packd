@@ -184,7 +184,8 @@ export default function Results({ preset = {}, title, sub }) {
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm font-semibold text-[#16181b]" data-testid="result-counter">
               {n != null ? `${n.toLocaleString("en-IN")} group ${n === 1 ? "departure" : "departures"}` : "Group departures"}
-              {data && <span className="font-normal text-[#5b6066]"> · {data.total_trips} {data.total_trips === 1 ? "trip" : "trips"} from {data.total_operators} {data.total_operators === 1 ? "operator" : "operators"}</span>}
+              {/* on phones the count alone, so Sort fits beside it */}
+              {data && <span className="font-normal text-[#5b6066] max-sm:hidden"> · {data.total_trips} {data.total_trips === 1 ? "trip" : "trips"} from {data.total_operators} {data.total_operators === 1 ? "operator" : "operators"}</span>}
               {isFetching && <Loader2 size={14} className="ml-2 inline animate-spin text-[#5b6066]" />}
             </p>
             <div className="flex flex-wrap items-center gap-2 text-sm">

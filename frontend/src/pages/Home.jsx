@@ -183,7 +183,9 @@ function WhereNext({ className = "", testId, atTop = false, stats }) {
       <InkTitle as="h1" ink="compared.">Every group trip in India,</InkTitle>
       <Fade delay={0.1}>
         <p className="mx-auto mt-4 max-w-[560px] text-[15px] leading-relaxed text-[#5b6066]">
-          {stats ? `${stats.departures.toLocaleString("en-IN")} departures from ${stats.operators} operators` : "Every operator's departures"}, with dates and prices read from their own sites. Find the one that fits, then book with the operator.
+          {stats ? `${stats.departures.toLocaleString("en-IN")} departures from ${stats.operators} operators` : "Every operator's departures"}<span className="sm:hidden">.</span>
+          {/* the rest only where there's room; on phones the cards below say it */}
+          <span className="max-sm:hidden">, with dates and prices read from their own sites. Find the one that fits, then book with the operator.</span>
         </p>
       </Fade>
       {/* not on phones: there the pill at the top opens this same search */}

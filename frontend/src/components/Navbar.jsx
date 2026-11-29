@@ -81,7 +81,7 @@ export default function Navbar({ overlay, children }) {
         {middle && <div className="flex min-w-0 flex-1 justify-center">{middle}</div>}
         <div className={`${middle ? "" : "ml-auto"} flex items-center justify-end gap-1`}>
           <button data-testid="currency-toggle" onClick={() => setCurrency(currency === "inr" ? "usd" : "inr")}
-            className="relative mr-1 rounded-full border border-current/20 px-3 py-1.5 font-mono text-xs transition-colors after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] hover:bg-black/5" title="Show prices in rupees or US dollars">
+            className="relative mr-1 rounded-full border border-current/20 px-3 py-1.5 font-mono text-xs transition-colors after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] hover:bg-black/5 max-md:hidden" title="Show prices in rupees or US dollars">
             {currency === "inr" ? "₹ INR" : "$ USD"}
           </button>
           {!hidden("alerts") && <Link to="/alerts" data-testid="nav-alerts-link" className={iconBtn} aria-label="Alerts"><Bell size={18} /></Link>}
@@ -115,6 +115,9 @@ export default function Navbar({ overlay, children }) {
             <NavLink key={to} to={to} data-testid={`${id}-menu`} onClick={() => setMenu(false)}
               className={({ isActive }) => `${item} ${isActive ? "text-coral" : ""} ${to === "/search" ? phoneTabs : ""}`}>{l}</NavLink>
           ))}
+          {/* on phones the currency switch lives here, keeping the top bar to the logo, the menu and the search */}
+          <button type="button" data-testid="currency-toggle-menu" onClick={() => { setCurrency(currency === "inr" ? "usd" : "inr"); setMenu(false); }}
+            className={`${item} mt-1 border-t border-[#e7dece] md:hidden`}>prices in {currency === "inr" ? "$ usd" : "₹ inr"}</button>
           {/* log in / log out: only where the phone tabs aren't (their last tab is the account) */}
           {!checking && !phoneTabs && (
             <div className="mt-1 flex flex-col border-t border-[#e7dece] pt-1 md:hidden" data-testid="nav-menu-account">

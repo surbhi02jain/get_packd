@@ -73,10 +73,11 @@ export default function TripTile({ card, cluster, showTrue = true, onHover, wome
         </div>
       </Link>
       <div className="absolute right-4 top-4 flex items-center gap-1">
-        {/* an icon, not a word: a balance scale, "weigh them up"; filled indigo once picked. Its tooltip shows on hover and on keyboard focus */}
+        {/* an icon, not a word: a balance scale, "weigh them up"; filled indigo once picked. Its tooltip shows on hover and on keyboard focus.
+            Not on phones, where the photo keeps just the heart */}
         <button data-testid={`compare-toggle-${card.dep_id}`} onClick={() => toggleCompare(card)} aria-pressed={inCompare}
           aria-label={inCompare ? `Remove ${card.title} from compare` : `Add ${card.title} to compare`}
-          className={`group/cmp relative grid h-8 w-8 place-items-center rounded-full shadow-[0_2px_4px_rgba(0,0,0,.18)] transition-colors after:absolute after:-inset-1.5 after:content-[''] ${inCompare ? "bg-coral text-white" : "bg-[#fffdf9]/95 text-[#16181b] hover:bg-white"}`}>
+          className={`group/cmp relative grid h-8 w-8 place-items-center rounded-full max-md:hidden shadow-[0_2px_4px_rgba(0,0,0,.18)] transition-colors after:absolute after:-inset-1.5 after:content-[''] ${inCompare ? "bg-coral text-white" : "bg-[#fffdf9]/95 text-[#16181b] hover:bg-white"}`}>
           <ArrowRightLeft size={16} strokeWidth={2.2} aria-hidden />
           <span aria-hidden data-testid="compare-tooltip"
             className="pointer-events-none absolute right-0 top-full z-20 mt-2 whitespace-nowrap rounded-md bg-[#16181b] px-2.5 py-1.5 text-[12px] font-medium leading-none text-white opacity-0 shadow-[0_2px_6px_rgba(0,0,0,.25)] transition-opacity duration-150 group-hover/cmp:opacity-100 group-focus-visible/cmp:opacity-100">
