@@ -73,7 +73,7 @@ function Hero({ dests, stats }) {
   }, [step]);
 
   return (
-    <section ref={ref} data-testid="home-hero" className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden bg-[#f8f4ec]">
+    <section ref={ref} data-testid="home-hero" className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden bg-[#f8f4ec] max-md:min-h-0">
       {/* the stage: the book, the name out of focus behind it, an arrow either side and the place underneath */}
       {/* on phones the book's size is set by the screen's width, so extra height is only empty paper: a fixed 400px
           stage keeps the same book */}
@@ -111,9 +111,8 @@ function Hero({ dests, stats }) {
         </div>
       </div>
 
-      {/* where to next, and the search: on phones before the book, so the headline and the whole search fit on the
-          first screen, as they do on a wide one */}
-      <div className="relative z-20 mx-auto flex w-full max-w-[1200px] flex-1 flex-col items-center px-4 pt-6 max-md:order-first sm:px-8">
+      {/* where to next, and the search: on phones the headline comes before the book (their search is the pill at the top) */}
+      <div className="relative z-20 mx-auto flex w-full max-w-[1200px] flex-1 flex-col items-center px-4 pt-6 max-md:order-first max-md:flex-none sm:px-8">
         <WhereNext className="w-full" testId="hero-what" atTop stats={stats} />
         <button onClick={() => document.getElementById("home-below")?.scrollIntoView({ behavior: "smooth" })} data-testid="hero-scroll" aria-label="Scroll down"
           className="mt-auto p-2 pb-6 pt-8 text-[#a8acaf] transition-colors hover:text-[#16181b] max-md:hidden">
@@ -143,7 +142,8 @@ function WhereNext({ className = "", testId, atTop = false, stats }) {
           {stats ? `${stats.departures.toLocaleString("en-IN")} departures from ${stats.operators} operators` : "Every operator's departures"}, with dates and prices read from their own sites. Find the one that fits, then book with the operator.
         </p>
       </Fade>
-      <Fade delay={0.2} className="mx-auto mt-6 max-w-[1040px] text-left md:mt-10"><div id="hero-search"><SearchBar /></div></Fade>
+      {/* not on phones: there the pill at the top opens this same search */}
+      <Fade delay={0.2} className="mx-auto mt-10 max-w-[1040px] text-left max-md:hidden"><div id="hero-search"><SearchBar /></div></Fade>
     </div>
   );
 }

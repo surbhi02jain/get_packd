@@ -163,7 +163,7 @@ export default function Results({ preset = {}, title, sub }) {
         <>
           <div className="fixed inset-0 z-30 bg-black/25" onClick={() => setSearching(false)} data-testid="search-scrim" />
           <div className="fixed inset-x-0 z-50 border-b border-[#e7dece] bg-[#f8f4ec] px-4 pb-6 pt-4 sm:px-8" style={{ top: h.nav }}>
-            <div className="mx-auto max-w-[1000px]"><SearchBar variant="sticky" initial={params} onSearch={(p) => { update(p); setSearching(false); }} onLive={update} sheetFirst onSheetClose={() => setSearching(false)} /></div>
+            <div className="mx-auto max-w-[1000px]"><SearchBar variant="sticky" initial={params} onSearch={(p) => { update(p); setSearching(false); }} onLive={update} /></div>
           </div>
         </>
       )}

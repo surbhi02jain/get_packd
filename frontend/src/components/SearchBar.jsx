@@ -83,15 +83,14 @@ export const travellersLabel = (n) => (n ? `${n} ${n === 1 ? "traveller" : "trav
 // variant "pill": the compact search in the Explore page's header; each part opens its own picker in place, and where
 // and when apply as soon as their picker closes, so there's no second search bar to open
 // On a phone (hero and sticky variants) every field opens the full-screen search at its step, as on Airbnb: one step
-// open at a time, the others as rows showing their value, Clear all and Search at the bottom. `sheetFirst` opens it
-// straight away at Where (the Explore page's phone pill); `onSheetClose` runs when it's closed without searching.
-export default function SearchBar({ initial = {}, variant = "hero", onSearch, onLive, className = "", sheetFirst = false, onSheetClose }) {
+// open at a time, the others as rows showing their value, Clear all and Search at the bottom.
+export default function SearchBar({ initial = {}, variant = "hero", onSearch, onLive, className = "" }) {
   const nav = useNavigate();
   const { currency } = useApp();
   const narrow = useNarrow();
   const [whereOpen, setWhereOpen] = useState(false);
-  const [sheet, setSheet] = useState(() => (sheetFirst && narrow ? "where" : null)); // the open step, or null
-  const closeSheet = () => { setSheet(null); onSheetClose?.(); };
+  const [sheet, setSheet] = useState(null); // the open step of the phone's full-screen search, or null
+  const closeSheet = () => setSheet(null);
   useEffect(() => {
     if (!sheet) return undefined;
     const was = document.body.style.overflow;
@@ -439,14 +438,32 @@ export function SearchPill({ params, onOpen, className = "" }) {
   );
 }
 
-/** The search pinned in a phone's top bar on every page but Explore (which has its own): the pill, opening the full-screen search. */
+/**
+ * The search in a phone's top bar on every page but Explore (which has its own, the same way): the small pill, which
+ * drops the whole search (where, when, who, budget) down under the bar over a dimmed page. Its fields open the
+ * full-screen search; a tap outside or Esc puts it away.
+ */
 export function PhoneSearch({ className = "" }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const esc = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", esc);
+    return () => document.removeEventListener("keydown", esc);
+  }, [open]);
   return (
     <>
-      <SearchPill params={{}} onOpen={() => setOpen(true)} className={className} />
-      {/* only its full-screen layer shows; searching from it goes to the results page */}
-      {open && <SearchBar variant="sticky" sheetFirst onSheetClose={() => setOpen(false)} className="hidden" />}
+      <SearchPill params={{}} onOpen={() => setOpen(true)} className={`${className} ${open ? "invisible" : ""}`} />
+      {open && createPortal(
+        <>
+          <div className="fixed inset-0 z-[45] bg-black/25" onClick={() => setOpen(false)} data-testid="phone-search-scrim" />
+          {/* under the bar's top row (64px), in the pill's place */}
+          <div className="fixed inset-x-0 top-16 z-50 border-b border-[#e7dece] bg-[#f8f4ec] px-4 pb-6 pt-3 font-['Jost']" data-testid="phone-search-panel">
+            <SearchBar variant="sticky" />
+          </div>
+        </>,
+        document.body,
+      )}
     </>
   );
 }
