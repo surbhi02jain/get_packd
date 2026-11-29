@@ -5,36 +5,24 @@ import { useApp } from "@/context/AppState";
 
 // a trip page has its own bar at the bottom (price and Book); the login pages and admin need no tabs
 const NO_TABS = /^\/(trip\/|admin|login|signup)/;
+/** Whether this page has the phone tabs: the Navbar leaves out what they already hold (shortlist, Explore, log in). */
+export const hasTabs = (pathname) => !NO_TABS.test(pathname);
 
 /**
- * The tabs at the bottom of a phone, as on Airbnb: Explore, the shortlist, and log in (or your account). They slide
- * away while you scroll down to read and come back as soon as you scroll up. While they show, `--tabbar` on the root
- * holds their height, so the floating buttons ("Show map", the compare tray) sit above them instead of under them.
+ * The tabs pinned to the bottom of a phone, as on Airbnb: Explore, the shortlist, and log in (or your account). While
+ * they show, `--tabbar` on the root holds their height, so the floating buttons ("Show map", the compare tray) sit
+ * above them instead of under them.
  */
 export default function MobileTabBar() {
   const { hearts, user, checking, signOut } = useApp();
   const { pathname, search } = useLocation();
-  const [away, setAway] = useState(false);
   const [account, setAccount] = useState(false);
   const box = useRef(null);
-  const off = NO_TABS.test(pathname);
-  const shown = !off && !away;
+  const shown = hasTabs(pathname);
 
-  useEffect(() => { setAway(false); setAccount(false); }, [pathname]);
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 8) return; // ignore the jitter of a resting thumb
-      setAway(y > last && y > 80);
-      last = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  useEffect(() => setAccount(false), [pathname]);
   useEffect(() => {
     document.documentElement.style.setProperty("--tabbar", shown ? "calc(64px + env(safe-area-inset-bottom, 0px))" : "0px");
-    if (!shown) setAccount(false);
   }, [shown]);
   useEffect(() => () => document.documentElement.style.removeProperty("--tabbar"), []);
   useEffect(() => {
@@ -44,11 +32,11 @@ export default function MobileTabBar() {
     return () => document.removeEventListener("pointerdown", outside);
   }, [account]);
 
-  if (off) return null;
+  if (!shown) return null;
   const tab = (on) => `relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${on ? "text-coral" : "text-[#5b6066]"}`;
   return (
     <nav ref={box} aria-label="Main" data-testid="mobile-tabbar"
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-[#e7dece] bg-[#fffdf9]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur transition-transform duration-300 md:hidden ${away ? "translate-y-full" : ""}`}>
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e7dece] bg-[#fffdf9]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <div className="mx-auto flex h-16 max-w-md">
         {/* the home page is where exploring starts, so Explore is lit there too */}
         <NavLink to="/search" data-testid="tab-explore" className={({ isActive }) => tab(isActive || pathname === "/")}>

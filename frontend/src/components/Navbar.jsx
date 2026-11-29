@@ -4,6 +4,7 @@ import { Heart, Bell, Menu, X } from "lucide-react";
 import { useApp } from "@/context/AppState";
 import Logo from "@/components/Logo";
 import { hidden } from "@/lib/constants";
+import { hasTabs } from "@/components/MobileTabBar";
 
 const links = [
   ["/search", "Explore", "nav-explore-link"],
@@ -28,6 +29,8 @@ export default function Navbar({ overlay, children }) {
   const { pathname, search } = useLocation();
   const from = { from: pathname + search };
   const onAuthPage = /^\/(login|signup)/.test(pathname);
+  // on a phone the bottom tabs (MobileTabBar) hold Explore, the shortlist and log in, so the top bar leaves them out
+  const phoneTabs = hasTabs(pathname) ? "max-md:hidden" : "";
   // the links show from tablet width, or from wide screens when the search sits in the middle
   const wide = children ? "xl" : "md";
 
@@ -64,7 +67,7 @@ export default function Navbar({ overlay, children }) {
             {currency === "inr" ? "₹ INR" : "$ USD"}
           </button>
           {!hidden("alerts") && <Link to="/alerts" data-testid="nav-alerts-link" className={iconBtn} aria-label="Alerts"><Bell size={18} /></Link>}
-          <Link to="/shortlist" data-testid="nav-shortlist-link" className={iconBtn} aria-label="Shortlist">
+          <Link to="/shortlist" data-testid="nav-shortlist-link" className={`${iconBtn} ${phoneTabs}`} aria-label="Shortlist">
             <Heart size={18} />
             {hearts.length > 0 && <span data-testid="nav-shortlist-count" className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-coral px-1 text-[10px] font-bold text-white">{hearts.length}</span>}
           </Link>
@@ -88,9 +91,10 @@ export default function Navbar({ overlay, children }) {
           className={`${panel} ${wide === "xl" ? "xl:hidden" : "md:hidden"}`}>
           {links.map(([to, l, id]) => (
             <NavLink key={to} to={to} data-testid={`${id}-menu`} onClick={() => setMenu(false)}
-              className={({ isActive }) => `${item} ${isActive ? "text-coral" : ""}`}>{l}</NavLink>
+              className={({ isActive }) => `${item} ${isActive ? "text-coral" : ""} ${to === "/search" ? phoneTabs : ""}`}>{l}</NavLink>
           ))}
-          {!checking && (
+          {/* log in / log out: only where the phone tabs aren't (their last tab is the account) */}
+          {!checking && !phoneTabs && (
             <div className="mt-1 flex flex-col border-t border-[#e7dece] pt-1 md:hidden" data-testid="nav-menu-account">
               {user ? <>
                 <p className="px-4 pb-1 pt-2.5 text-[12px] text-[#5f656b]">Logged in as <span className="font-medium text-[#16181b]">{user.name}</span></p>
