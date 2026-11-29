@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
+import { forwardRef, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, CalendarDays, Users, Wallet, Search, Sparkles, Loader2, X, Minus, Plus } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -90,15 +90,7 @@ export default function SearchBar({ initial = {}, variant = "hero", onSearch, on
   const narrow = useNarrow();
   const [whereOpen, setWhereOpen] = useState(false);
   const [sheet, setSheet] = useState(null); // the open step of the phone's full-screen search, or null
-  const closeSheet = () => setSheet(null);
-  useEffect(() => {
-    if (!sheet) return undefined;
-    const was = document.body.style.overflow;
-    document.body.style.overflow = "hidden"; // the page behind stays put
-    const esc = (e) => e.key === "Escape" && closeSheet();
-    document.addEventListener("keydown", esc);
-    return () => { document.body.style.overflow = was; document.removeEventListener("keydown", esc); };
-  }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
+  const opener = useRef(null); // the field tapped to open it: focus goes back there (a tapped button isn't focused on phones)
   // hidden for now (lib/constants.js): the travellers count, as few operators publish seats left, and the plain-words search
   const noTravellers = hidden("travellers"), noPlainWords = hidden("plainWordsSearch");
   const { data: meta } = useMeta();
@@ -360,14 +352,19 @@ export default function SearchBar({ initial = {}, variant = "hero", onSearch, on
     ["who", "Who's going", "Who's going?", whoLabel, whoBody],
     ["budget", "Budget", "What's your budget?", budgetText || "Any budget", budgetBody],
   ];
-  const tap = (step) => (narrow ? () => setSheet(step) : undefined);
-  // a portal, so no transformed or clipped ancestor (the home page's fade-in) can trap the fixed layer
-  const sheetView = sheet && createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Search trips" data-testid="search-sheet"
-      className="fixed inset-0 z-[60] flex flex-col bg-[#f1eadd] pt-[env(safe-area-inset-top)] font-['Jost'] text-[#16181b]">
-      <div className="px-4 py-3">
-        <button type="button" onClick={closeSheet} aria-label="Close search" data-testid="search-sheet-close"
-          className="grid h-9 w-9 place-items-center rounded-full border border-[#e7dece] bg-[#fffdf9]"><X size={16} /></button>
+  const tap = (step) => (narrow ? (e) => { opener.current = e.currentTarget; setSheet(step); } : undefined);
+  // a Radix dialog: focus moves in and stays in, Esc closes it, the page behind doesn't scroll, and focus goes back
+  // to the field that opened it; its portal keeps any transformed ancestor (the home page's fade-in) from trapping it
+  const sheetView = (
+    <DialogPrimitive.Root open={!!sheet} onOpenChange={(o) => !o && setSheet(null)}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Content aria-describedby={undefined} data-testid="search-sheet"
+          onCloseAutoFocus={(e) => { if (opener.current?.isConnected) { e.preventDefault(); opener.current.focus(); } }}
+          className="fixed inset-0 z-[60] flex flex-col bg-[#f1eadd] pt-[env(safe-area-inset-top)] font-['Jost'] text-[#16181b] outline-none">
+      <DialogPrimitive.Title className="sr-only">Search trips</DialogPrimitive.Title>
+      <div className="px-4 py-2">
+        <DialogPrimitive.Close aria-label="Close search" data-testid="search-sheet-close"
+          className="grid h-11 w-11 place-items-center rounded-full border border-[#e7dece] bg-[#fffdf9] active:opacity-70"><X size={16} /></DialogPrimitive.Close>
       </div>
       <div className="flex-1 space-y-3 overflow-y-auto px-3 pb-4">
         {steps.map(([step, label, heading, value, body]) => (step === sheet ? (
@@ -383,12 +380,13 @@ export default function SearchBar({ initial = {}, variant = "hero", onSearch, on
         )))}
       </div>
       <div className="flex items-center justify-between border-t border-[#e7dece] bg-[#fffdf9] px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
-        <button type="button" onClick={clearAll} data-testid="search-sheet-clear" className="py-2 text-[15px] font-semibold underline underline-offset-2">Clear all</button>
+        <button type="button" onClick={clearAll} data-testid="search-sheet-clear" className="py-3 text-[15px] font-semibold underline underline-offset-2 active:opacity-70">Clear all</button>
         <button type="button" onClick={() => submit()} data-testid="search-sheet-submit"
           className="flex items-center gap-2 rounded-xl bg-coral px-6 py-3 text-[15px] font-semibold text-white active:scale-95"><Search size={17} /> Search</button>
       </div>
-    </div>,
-    document.body,
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 
   return (
@@ -421,7 +419,7 @@ const FLEX_LABEL = { 2: "±2 days", month: "whole month", any: "any time" };
  * On a phone: where, when, who and budget as two lines beside a search icon, which opens the full search (four
  * pickers don't fit in a row there). Wide screens have the search itself in the header (SearchBar variant "pill").
  */
-export function SearchPill({ params, onOpen, className = "" }) {
+export const SearchPill = forwardRef(function SearchPill({ params, onOpen, className = "", ...rest }, ref) {
   const { currency } = useApp();
   const who = [travellersLabel(+params.seats || 0), params.gender === "women_only" ? "Women-only" : null].filter(Boolean).join(" · ")
     || (params.as ? params.as.split(",").map((a) => LABELS.as[a]).filter(Boolean).join(", ") : null);
@@ -431,8 +429,8 @@ export function SearchPill({ params, onOpen, className = "" }) {
   // nothing searched yet: an invitation in getPackd's own voice instead of "Anywhere · Any dates"
   const fresh = !params.q && !params.start && !who && !budget;
   return (
-    <button data-testid="search-pill-phone" onClick={onOpen} aria-label={fresh ? "Search trips" : undefined}
-      className={`flex min-w-0 items-center gap-3 rounded-full border border-[#e7dece] bg-[#fffdf9] px-5 py-2.5 text-left shadow-[0_3px_10px_rgba(0,0,0,.1)] ${className}`}>
+    <button ref={ref} type="button" data-testid="search-pill-phone" onClick={onOpen} aria-label={fresh ? "Search trips" : undefined} {...rest}
+      className={`flex min-w-0 items-center gap-3 rounded-full border border-[#e7dece] bg-[#fffdf9] px-5 py-2.5 text-left shadow-[0_3px_10px_rgba(0,0,0,.1)] transition-opacity active:opacity-80 ${className}`}>
       <Search size={18} strokeWidth={2.4} className="shrink-0 text-[#16181b]" />
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold text-[#16181b]">{fresh ? "Let's get you packed" : where}</span>
@@ -440,36 +438,34 @@ export function SearchPill({ params, onOpen, className = "" }) {
       </span>
     </button>
   );
-}
+});
 
 /**
- * The search in a phone's top bar on every page but Explore (which has its own, the same way): the small pill, which
- * drops the whole search (where, when, who, budget) down under the bar over a dimmed page. Its fields open the
- * full-screen search; a tap outside or Esc puts it away.
+ * A phone's search: the small pill under the top bar, which drops the whole search (where, when, who, budget) down
+ * over a blurred page. Every page has it; Explore passes its current search (`params`) and applies a new one itself
+ * (`onSearch`, `onLive`); elsewhere searching goes to the results page. A Radix dialog, so focus moves into the box,
+ * Tab stays in it, Esc or a tap outside closes it, and focus goes back to the pill.
  */
-export function PhoneSearch({ className = "" }) {
+export function PhoneSearch({ params = {}, onSearch, onLive, className = "" }) {
   const [open, setOpen] = useState(false);
-  useEffect(() => {
-    if (!open) return undefined;
-    const esc = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", esc);
-    return () => document.removeEventListener("keydown", esc);
-  }, [open]);
   return (
-    <>
-      <SearchPill params={{}} onOpen={() => setOpen(true)} className={`${className} ${open ? "invisible" : ""}`} />
-      {open && createPortal(
-        <>
-          {/* everything behind, the top bar too, blurs and dims, so only the search box stands out */}
-          <div className="fixed inset-0 z-[45] bg-black/30 backdrop-blur-sm" onClick={() => setOpen(false)} data-testid="phone-search-scrim" />
-          {/* just the box, under the bar's top row (64px) in the pill's place; taps beside it reach the scrim */}
-          <div className="pointer-events-none fixed inset-x-0 top-16 z-50 px-4 pt-3 font-['Jost']" data-testid="phone-search-panel">
-            <div className="pointer-events-auto"><SearchBar variant="sticky" /></div>
+    <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+      <DialogPrimitive.Trigger asChild>
+        <SearchPill params={params} className={`${className} ${open ? "invisible" : ""}`} />
+      </DialogPrimitive.Trigger>
+      <DialogPrimitive.Portal>
+        {/* everything behind, the top bar too, blurs and dims, so only the search box stands out */}
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[45] bg-black/30 backdrop-blur-sm" data-testid="phone-search-scrim" />
+        {/* just the box, under the bar's top row (64px) in the pill's place; taps beside it reach the overlay */}
+        <DialogPrimitive.Content aria-describedby={undefined} data-testid="phone-search-panel"
+          className="pointer-events-none fixed inset-x-0 top-16 z-50 px-4 pt-3 font-['Jost'] outline-none">
+          <DialogPrimitive.Title className="sr-only">Search trips</DialogPrimitive.Title>
+          <div className="pointer-events-auto">
+            <SearchBar variant="sticky" initial={params} onSearch={onSearch && ((p) => { onSearch(p); setOpen(false); })} onLive={onLive} />
           </div>
-        </>,
-        document.body,
-      )}
-    </>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 

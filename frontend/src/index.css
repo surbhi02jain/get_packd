@@ -3,6 +3,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* on phones the pinned top bar and the tab bar never hide what keyboard focus or an in-page link scrolls to */
+@media (max-width: 767px) {
+    html { scroll-padding-top: 8.5rem; scroll-padding-bottom: calc(var(--tabbar, 0px) + 1rem); }
+}
+
 /* the phone tab bar (MobileTabBar) is hidden from tablet width up, so nothing floats above it there */
 @media (min-width: 768px) {
     :root { --tabbar: 0px !important; }

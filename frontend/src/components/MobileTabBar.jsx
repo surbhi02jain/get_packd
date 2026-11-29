@@ -33,7 +33,7 @@ export default function MobileTabBar() {
   }, [account]);
 
   if (!shown) return null;
-  const tab = (on) => `relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors ${on ? "text-coral" : "text-[#5b6066]"}`;
+  const tab = (on) => `relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors active:bg-black/[.04] ${on ? "text-coral" : "text-[#5b6066]"}`;
   return (
     <nav ref={box} aria-label="Main" data-testid="mobile-tabbar"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e7dece] bg-[#fffdf9]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">

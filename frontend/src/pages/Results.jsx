@@ -7,7 +7,7 @@ import { hidden } from "@/lib/constants";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SearchBar, { SearchPill } from "@/components/SearchBar";
+import SearchBar, { PhoneSearch } from "@/components/SearchBar";
 import FilterRail from "@/components/FilterRail";
 import TripTile from "@/components/TripTile";
 import StyleBar from "@/components/StyleBar";
@@ -49,7 +49,6 @@ export default function Results({ preset = {}, title, sub }) {
   const params = { ...preset, ...url };
   // how many trips are shown is in the address (replaced, not pushed), so going back to this page shows as many again
   const shown = Math.max(30, +sp.get("show") || 30);
-  const [searching, setSearching] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [saveOpen, setSaveOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
@@ -136,13 +135,6 @@ export default function Results({ preset = {}, title, sub }) {
   const place = params.q ? titleCase(data?.corrected_q || params.q) : null;
   const heading = title || (place ? `Group trips in ${place}` : null);
   const pick = (p) => { update({ q: p.destination }); setMobileMap(false); };
-  // Esc closes the opened search, as clicking outside it does
-  useEffect(() => {
-    if (!searching) return undefined;
-    const onKey = (e) => { if (e.key === "Escape" && !document.querySelector("[data-radix-popper-content-wrapper]")) setSearching(false); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [searching]);
   const top = h.all;
 
   return (
@@ -151,23 +143,13 @@ export default function Results({ preset = {}, title, sub }) {
         <Navbar><SearchBar variant="pill" initial={params} onSearch={update} onLive={update} className="hidden w-full max-w-[600px] md:flex" /></Navbar>
         <div className="border-b border-[#e7dece] bg-[#f8f4ec]" data-testid="sticky-search">
           <div className="mx-auto max-w-[2000px] px-4 pt-3 sm:px-6 lg:px-10">
-            <SearchPill params={params} onOpen={() => setSearching(true)} className={`mx-auto mb-3 w-full max-w-[280px] justify-center md:hidden ${searching ? "invisible" : ""}`} />
+            <PhoneSearch params={params} onSearch={update} onLive={update} className="mx-auto mb-3 w-full max-w-[280px] justify-center md:hidden" />
             <StyleBar counts={data?.facets?.style} active={params.style && !params.style.includes(",") ? params.style : null}
               onPick={(s, also) => update({ style: s, ...also })} filterCount={filterCount} onFilters={() => setFiltersOpen(true)}
               womenOnly={params.gender === "women_only"} onWomenOnly={(on) => update({ gender: on ? "women_only" : null })} />
           </div>
         </div>
       </div>
-
-      {searching && (
-        <>
-          {/* as in the phone pill elsewhere (PhoneSearch): the page and its bars blur behind, only the box stands out */}
-          <div className="fixed inset-0 z-[45] bg-black/30 backdrop-blur-sm" onClick={() => setSearching(false)} data-testid="search-scrim" />
-          <div className="pointer-events-none fixed inset-x-0 z-50 px-4 pt-3 sm:px-8" style={{ top: h.nav }}>
-            <div className="pointer-events-auto mx-auto max-w-[1000px]"><SearchBar variant="sticky" initial={params} onSearch={(p) => { update(p); setSearching(false); }} onLive={update} /></div>
-          </div>
-        </>
-      )}
 
       <main id="main" className="mx-auto flex max-w-[2000px]">
         <section className={`min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 ${mobileMap ? "max-lg:hidden" : ""} ${mapMode === "full" ? "lg:hidden" : ""}`}>

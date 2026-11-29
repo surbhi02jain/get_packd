@@ -137,7 +137,7 @@ function Hero({ dests, stats }) {
 function DestinationRow({ dests }) {
   const { currency } = useApp();
   const list = useMemo(() => [...dests].sort((a, b) => b.count - a.count).slice(0, 12), [dests]);
-  const card = "w-[42%] shrink-0 snap-start";
+  const card = "w-[42%] shrink-0 snap-start transition-opacity active:opacity-80";
   return (
     <section className="mt-8 w-full text-left" data-testid="home-destinations">
       <div className="flex items-baseline justify-between">
