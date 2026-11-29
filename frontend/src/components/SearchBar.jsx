@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { MapPin, CalendarDays, Users, Wallet, Search, Sparkles, Loader2, X, Minus, Plus } from "lucide-react";
@@ -43,25 +44,29 @@ function useNarrow() {
 
 // `compact`: one segment of the search pill in the Explore page's header, showing just its value (quieter when unset).
 // `onClose` runs when its picker closes, however it closes (a click outside, Esc, or a pick).
-function Field({ icon: Icon, label, value, testId, children, wide, open, onOpenChange, onClose, compact, muted }) {
+// `onTap`: on a phone the field opens the full-screen search (`sheetView` below) at its step instead of a picker.
+function Field({ icon: Icon, label, value, testId, children, wide, open, onOpenChange, onClose, compact, muted, onTap }) {
   const [own, setOwn] = useState(false);
   const isOpen = open ?? own;
   const change = (o) => { (onOpenChange ?? setOwn)(o); if (!o) onClose?.(); };
+  const big = !compact && (
+    <button data-testid={testId} aria-expanded={onTap ? undefined : isOpen} aria-haspopup={onTap ? "dialog" : undefined} onClick={onTap}
+      className={`group flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-3 py-3 text-left 2xl:gap-3 2xl:px-4 transition-colors ${isOpen ? "bg-coral/[.07] ring-1 ring-coral" : "hover:bg-black/5 dark:hover:bg-white/5"} ${wide ? "lg:flex-[1.4]" : ""}`}>
+      <Icon size={18} className="shrink-0 text-coral" />
+      <span className="min-w-0">
+        <span className={`label-mono block truncate ${isOpen ? "!text-coral" : ""}`}>{label}</span>
+        <span className="block truncate text-sm font-semibold text-foreground">{value}</span>
+      </span>
+    </button>
+  );
+  if (onTap) return big;
   return (
     <Popover open={isOpen} onOpenChange={change}>
       <PopoverTrigger asChild>
         {compact ? (
           <button data-testid={testId} aria-label={`${label}: ${value}`}
             className={`min-w-0 truncate rounded-full px-3.5 py-1.5 text-sm transition-colors xl:px-4 ${muted && !isOpen ? "text-[#5b6066]" : "font-semibold text-[#16181b]"} ${isOpen ? "bg-coral/[.08] ring-1 ring-coral" : "hover:bg-black/[.05]"}`}>{value}</button>
-        ) : (
-          <button data-testid={testId} aria-expanded={isOpen} className={`group flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl px-3 py-3 text-left 2xl:gap-3 2xl:px-4 transition-colors ${isOpen ? "bg-coral/[.07] ring-1 ring-coral" : "hover:bg-black/5 dark:hover:bg-white/5"} ${wide ? "lg:flex-[1.4]" : ""}`}>
-            <Icon size={18} className="shrink-0 text-coral" />
-            <span className="min-w-0">
-              <span className={`label-mono block truncate ${isOpen ? "!text-coral" : ""}`}>{label}</span>
-              <span className="block truncate text-sm font-semibold text-foreground">{value}</span>
-            </span>
-          </button>
-        )}
+        ) : big}
       </PopoverTrigger>
       {/* stays on the screen: it flips or shrinks to the room there is, and scrolls inside when it has to */}
       <PopoverContent align={compact ? "center" : "start"} collisionPadding={12}
@@ -77,11 +82,24 @@ export const travellersLabel = (n) => (n ? `${n} ${n === 1 ? "traveller" : "trav
 // `onLive`: on a results page, the budget and who's going apply as soon as they're set, without pressing Search.
 // variant "pill": the compact search in the Explore page's header; each part opens its own picker in place, and where
 // and when apply as soon as their picker closes, so there's no second search bar to open
-export default function SearchBar({ initial = {}, variant = "hero", onSearch, onLive, className = "" }) {
+// On a phone (hero and sticky variants) every field opens the full-screen search at its step, as on Airbnb: one step
+// open at a time, the others as rows showing their value, Clear all and Search at the bottom. `sheetFirst` opens it
+// straight away at Where (the Explore page's phone pill); `onSheetClose` runs when it's closed without searching.
+export default function SearchBar({ initial = {}, variant = "hero", onSearch, onLive, className = "", sheetFirst = false, onSheetClose }) {
   const nav = useNavigate();
   const { currency } = useApp();
   const narrow = useNarrow();
   const [whereOpen, setWhereOpen] = useState(false);
+  const [sheet, setSheet] = useState(() => (sheetFirst && narrow ? "where" : null)); // the open step, or null
+  const closeSheet = () => { setSheet(null); onSheetClose?.(); };
+  useEffect(() => {
+    if (!sheet) return undefined;
+    const was = document.body.style.overflow;
+    document.body.style.overflow = "hidden"; // the page behind stays put
+    const esc = (e) => e.key === "Escape" && closeSheet();
+    document.addEventListener("keydown", esc);
+    return () => { document.body.style.overflow = was; document.removeEventListener("keydown", esc); };
+  }, [sheet]); // eslint-disable-line react-hooks/exhaustive-deps
   // hidden for now (lib/constants.js): the travellers count, as few operators publish seats left, and the plain-words search
   const noTravellers = hidden("travellers"), noPlainWords = hidden("plainWordsSearch");
   const { data: meta } = useMeta();
@@ -136,6 +154,7 @@ export default function SearchBar({ initial = {}, variant = "hero", onSearch, on
   const lastDay = meta?.date_bounds?.last ? d(meta.date_bounds.last) : undefined;
 
   const go = (patch) => {
+    setSheet(null);
     if (onSearch) onSearch(patch);
     else nav(`/search?${qs(patch)}`);
   };
@@ -150,7 +169,9 @@ export default function SearchBar({ initial = {}, variant = "hero", onSearch, on
     const was = { q: initial.q || null, dtype: initial.dtype || null, start: initial.start || null, end: initial.end || initial.start || null, flex: initial.start ? initial.flex || "0" : null };
     if (Object.keys(now).some((k) => now[k] !== was[k])) go(now);
   }, [commitTick]); // eslint-disable-line react-hooks/exhaustive-deps
-  const closeWhere = () => { setWhereOpen(false); if (compact) commitLater(); };
+  // in the phone search, picking a place moves on to When
+  const closeWhere = () => { setWhereOpen(false); if (compact) commitLater(); if (sheet) setSheet("when"); };
+  const clearAll = () => { setQ(""); setScope(""); setAllPlaces(false); setRange(undefined); setFlex("0"); setTravellers(0); setWomenOnly(false); setBudgetRange(null, null); };
   const submit = (where = q) => go({
     q: where || null, dtype: scope || null, start: range?.from ? iso(range.from) : null, end: range?.from ? iso(range.to || range.from) : null,
     flex: range?.from ? flex : null, seats: travellers || null, ...genderPatch(womenOnly), as: null, min_price: budgetMin || null, max_price: budget || null,
@@ -330,15 +351,55 @@ export default function SearchBar({ initial = {}, variant = "hero", onSearch, on
     );
   }
 
+  const whereValue = q ? `${q}${scope ? ` · ${scopeName(scope)}` : ""}` : scope ? scopeName(scope) : "Anywhere";
+  // [step, row label, heading when open, value, picker]
+  const steps = [
+    ["where", "Where", "Where to?", whereValue, whereBody],
+    ["when", "When", "When?", whenLabel, whenBody],
+    ["who", "Who's going", "Who's going?", whoLabel, whoBody],
+    ["budget", "Budget", "What's your budget?", budgetText || "Any budget", budgetBody],
+  ];
+  const tap = (step) => (narrow ? () => setSheet(step) : undefined);
+  // a portal, so no transformed or clipped ancestor (the home page's fade-in) can trap the fixed layer
+  const sheetView = sheet && createPortal(
+    <div role="dialog" aria-modal="true" aria-label="Search trips" data-testid="search-sheet"
+      className="fixed inset-0 z-[60] flex flex-col bg-[#f1eadd] pt-[env(safe-area-inset-top)] font-['Jost'] text-[#16181b]">
+      <div className="px-4 py-3">
+        <button type="button" onClick={closeSheet} aria-label="Close search" data-testid="search-sheet-close"
+          className="grid h-9 w-9 place-items-center rounded-full border border-[#e7dece] bg-[#fffdf9]"><X size={16} /></button>
+      </div>
+      <div className="flex-1 space-y-3 overflow-y-auto px-3 pb-4">
+        {steps.map(([step, label, heading, value, body]) => (step === sheet ? (
+          <section key={step} data-testid={`search-sheet-${step}`} className="rounded-3xl bg-[#fffdf9] p-4 shadow-[0_6px_24px_rgba(22,24,27,.1)]">
+            <h2 className="mb-4 text-[22px] font-medium leading-tight">{heading}</h2>
+            {body}
+          </section>
+        ) : (
+          <button key={step} type="button" onClick={() => setSheet(step)} data-testid={`search-sheet-${step}-row`}
+            className="flex w-full items-center justify-between gap-4 rounded-2xl bg-[#fffdf9] px-4 py-4 text-left text-sm shadow-[0_1px_3px_rgba(22,24,27,.08)]">
+            <span className="shrink-0 text-[#5b6066]">{label}</span><span className="truncate font-semibold">{value}</span>
+          </button>
+        )))}
+      </div>
+      <div className="flex items-center justify-between border-t border-[#e7dece] bg-[#fffdf9] px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3">
+        <button type="button" onClick={clearAll} data-testid="search-sheet-clear" className="py-2 text-[15px] font-semibold underline underline-offset-2">Clear all</button>
+        <button type="button" onClick={() => submit()} data-testid="search-sheet-submit"
+          className="flex items-center gap-2 rounded-xl bg-coral px-6 py-3 text-[15px] font-semibold text-white active:scale-95"><Search size={17} /> Search</button>
+      </div>
+    </div>,
+    document.body,
+  );
+
   return (
     <div className={`glass flex flex-col gap-1 rounded-3xl p-2 shadow-lift lg:flex-row lg:items-center ${hero ? "" : "!bg-card"} ${className}`} data-testid="search-bar">
-      <Field icon={MapPin} label="Where" value={q ? `${q}${scope ? ` · ${scopeName(scope)}` : ""}` : scope ? scopeName(scope) : "Anywhere"} testId="search-where-trigger" wide open={whereOpen} onOpenChange={setWhereOpen}>{whereBody}</Field>
+      {sheetView}
+      <Field icon={MapPin} label="Where" value={whereValue} testId="search-where-trigger" wide open={whereOpen} onOpenChange={setWhereOpen} onTap={tap("where")}>{whereBody}</Field>
       <div className="hidden h-8 w-px bg-border lg:block" />
-      <Field icon={CalendarDays} label="When" value={whenLabel} testId="search-when-trigger">{whenBody}</Field>
+      <Field icon={CalendarDays} label="When" value={whenLabel} testId="search-when-trigger" onTap={tap("when")}>{whenBody}</Field>
       <div className="hidden h-8 w-px bg-border lg:block" />
-      <Field icon={Users} label="Who's going" value={whoLabel} testId="search-who-trigger">{whoBody}</Field>
+      <Field icon={Users} label="Who's going" value={whoLabel} testId="search-who-trigger" onTap={tap("who")}>{whoBody}</Field>
       <div className="hidden h-8 w-px bg-border lg:block" />
-      <Field icon={Wallet} label="Budget" value={budgetText || "Any budget"} testId="search-budget-trigger">{budgetBody}</Field>
+      <Field icon={Wallet} label="Budget" value={budgetText || "Any budget"} testId="search-budget-trigger" onTap={tap("budget")}>{budgetBody}</Field>
       <div className="flex items-center gap-1 p-1">
         {!noPlainWords && <button data-testid="nl-search-toggle" onClick={() => setNl(true)} title="Describe your trip in plain words" className="grid h-12 w-12 place-items-center rounded-2xl text-coral transition-colors hover:bg-coral/10">
           <Sparkles size={18} />

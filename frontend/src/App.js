@@ -8,6 +8,7 @@ import { AppStateProvider } from "@/context/AppState";
 import { CATEGORY_PAGES, hidden } from "@/lib/constants";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import MobileTabBar from "@/components/MobileTabBar";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { useInkPage } from "@/components/Ink";
 import { track } from "@/lib/analytics";
@@ -159,6 +160,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
         </Pages>
+        <MobileTabBar />
         <Toaster position="top-center" richColors />
         {Agentation && <Suspense fallback={null}><Agentation /></Suspense>}
       </BrowserRouter>

@@ -3,6 +3,11 @@
 @tailwind components;
 @tailwind utilities;
 
+/* the phone tab bar (MobileTabBar) is hidden from tablet width up, so nothing floats above it there */
+@media (min-width: 768px) {
+    :root { --tabbar: 0px !important; }
+}
+
 @layer base {
     :root {
         --coral: 43 63 153; /* the indigo ink (#2b3f99): buttons, links, what's selected (Tailwind `coral`, a name kept from the old orange) */

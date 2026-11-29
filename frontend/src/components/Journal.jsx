@@ -123,7 +123,7 @@ export function Styles({ styles }) {
       .map(([k, n]) => ({ id: k, to: `/search?style=${k}`, label: STYLE_NAMES[k], sub: departures(n) })),
   ];
   return (
-    <section className="mx-auto max-w-[1120px] px-4 pt-28 sm:px-8 sm:pt-36" data-testid="journal-styles">
+    <section className="mx-auto w-full max-w-[1120px] px-4 pt-28 sm:px-8 sm:pt-36" data-testid="journal-styles">
       <Heading label="Trip styles" title="What kind of" ink="trip?">Treks, beaches, snow or a festival. Pick a stamp to see every departure of that kind.</Heading>
       <div className="mx-auto mt-16 flex max-w-[1060px] flex-wrap items-start justify-center gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12">
         {stamps.map(({ id, ...s }, i) => <AirmailStamp key={id} {...s} photo={photo(id)} i={i} testId={`stamp-${id}`} />)}
@@ -171,14 +171,17 @@ function Ticket({ c, i }) {
   );
 }
 
-export function LeavingSoon() {
-  const { data } = useQuery({ queryKey: ["home-tickets"], queryFn: () => http.get("/search?sort=soonest&limit=24").then((r) => r.data), staleTime: 300000 });
-  // from tomorrow on: a trip leaving today is one nobody can still join
-  const today = todayIso();
-  const list = (data?.clusters || []).map((c) => c.lead).filter((c) => c.status !== "cancelled" && c.start > today).slice(0, 6);
+const plusDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+export function LeavingSoon({ className = "" }) {
+  // from tomorrow on, asked of the server: a trip leaving today is one nobody can still join, and on a busy day the
+  // soonest 24 all leave today, so filtering them out here left nothing to show
+  const from = plusDays(todayIso(), 1);
+  const { data } = useQuery({ queryKey: ["home-tickets", from], queryFn: () => http.get(`/search?sort=soonest&limit=24&start=${from}&end=${plusDays(from, 90)}`).then((r) => r.data), staleTime: 300000 });
+  const list = (data?.clusters || []).map((c) => c.lead).filter((c) => c.status !== "cancelled").slice(0, 6);
   if (!list.length) return null;
   return (
-    <section className="mx-auto max-w-[1200px] px-4 pb-10 pt-28 sm:px-8 sm:pb-14 sm:pt-36" data-testid="journal-tickets">
+    <section className={`mx-auto w-full max-w-[1200px] px-4 pb-10 pt-28 sm:px-8 sm:pb-14 sm:pt-36 ${className}`} data-testid="journal-tickets">
       <Heading label="Leaving soon" title="The next" ink="departures.">The soonest trips from every operator. Some only have a couple of seats left.</Heading>
       <div className="-mx-4 mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 pt-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-7 sm:overflow-visible sm:px-0 lg:grid-cols-3">
         {list.map((c, i) => <Ticket key={c.dep_id} c={c} i={i} />)}
@@ -191,9 +194,11 @@ export function LeavingSoon() {
 /** The home page below the sketchbook. */
 export default function Journal({ styles }) {
   return (
-    <div id="home-below" className="relative z-10" data-testid="journal">
+    // on a phone the trips come first, as on Airbnb: a row of the next departures to swipe through, then the styles.
+    // (Both sections are w-full: in a flex column, mx-auto alone shrinks an item to its content, and the swipe row is wide.)
+    <div id="home-below" className="relative z-10 flex flex-col" data-testid="journal">
       <Styles styles={styles} />
-      <LeavingSoon />
+      <LeavingSoon className="max-sm:order-first max-sm:pb-0 max-sm:pt-16" />
     </div>
   );
 }

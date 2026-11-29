@@ -189,7 +189,7 @@ export default function Results({ preset = {}, title, sub }) {
         <>
           <div className="fixed inset-0 z-30 bg-black/25" onClick={() => setSearching(false)} data-testid="search-scrim" />
           <div className="fixed inset-x-0 z-50 border-b border-[#e7dece] bg-[#f8f4ec] px-4 pb-6 pt-4 sm:px-8" style={{ top: h.nav }}>
-            <div className="mx-auto max-w-[1000px]"><SearchBar variant="sticky" initial={params} onSearch={(p) => { update(p); setSearching(false); }} onLive={update} /></div>
+            <div className="mx-auto max-w-[1000px]"><SearchBar variant="sticky" initial={params} onSearch={(p) => { update(p); setSearching(false); }} onLive={update} sheetFirst onSheetClose={() => setSearching(false)} /></div>
           </div>
         </>
       )}
@@ -268,7 +268,7 @@ export default function Results({ preset = {}, title, sub }) {
 
       {/* on phones, Airbnb's floating switch between the list and the map; wide screens use the map's own handle */}
       <button data-testid="map-toggle" onClick={() => setMobileMap((m) => !m)}
-        className={`fixed left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-coral px-5 py-3.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(0,0,0,.2)] transition-transform hover:scale-105 lg:hidden ${compare.length ? "bottom-28" : "bottom-8"}`}>
+        className={`fixed left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-coral px-5 py-3.5 text-sm font-semibold text-white shadow-[0_6px_20px_rgba(0,0,0,.2)] transition-[bottom,transform] duration-300 hover:scale-105 lg:hidden ${compare.length ? "bottom-[calc(var(--tabbar,0px)+7rem)]" : "bottom-[calc(var(--tabbar,0px)+2rem)]"}`}>
         {mobileMap ? <>Show list <List size={16} /></> : <>Show map <MapIcon size={16} /></>}
       </button>
 

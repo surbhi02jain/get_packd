@@ -16,7 +16,7 @@ export function CompareTray() {
   const ready = n >= 2;
   return (
     // the outer strip does the centring, so the slide-up animation on the tray itself can't push it off-screen
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--tabbar,0px)+1rem)] z-40 flex justify-center px-3 transition-[bottom] duration-300">
       <AnimatePresence>
         {n > 0 && (
           <motion.div initial={{ y: 120, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 120, opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}
