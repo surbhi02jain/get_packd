@@ -456,10 +456,11 @@ export function PhoneSearch({ className = "" }) {
       <SearchPill params={{}} onOpen={() => setOpen(true)} className={`${className} ${open ? "invisible" : ""}`} />
       {open && createPortal(
         <>
-          <div className="fixed inset-0 z-[45] bg-black/25" onClick={() => setOpen(false)} data-testid="phone-search-scrim" />
-          {/* under the bar's top row (64px), in the pill's place */}
-          <div className="fixed inset-x-0 top-16 z-50 border-b border-[#e7dece] bg-[#f8f4ec] px-4 pb-6 pt-3 font-['Jost']" data-testid="phone-search-panel">
-            <SearchBar variant="sticky" />
+          {/* everything behind, the top bar too, blurs and dims, so only the search box stands out */}
+          <div className="fixed inset-0 z-[45] bg-black/30 backdrop-blur-sm" onClick={() => setOpen(false)} data-testid="phone-search-scrim" />
+          {/* just the box, under the bar's top row (64px) in the pill's place; taps beside it reach the scrim */}
+          <div className="pointer-events-none fixed inset-x-0 top-16 z-50 px-4 pt-3 font-['Jost']" data-testid="phone-search-panel">
+            <div className="pointer-events-auto"><SearchBar variant="sticky" /></div>
           </div>
         </>,
         document.body,
