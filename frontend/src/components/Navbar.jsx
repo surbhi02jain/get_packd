@@ -28,7 +28,7 @@ const links = [
 // the bar, pinned from the first screen. On a wide home page (`overlay`) the bar lies see-through over the
 // sketchbook and the big search (#hero-search) is the search until it scrolls away; then the bar pins to the top,
 // solid, with the compact search in it, as on Airbnb.
-export default function Navbar({ overlay, children, phoneSearch }) {
+export default function Navbar({ overlay, children }) {
   const { hearts, currency, setCurrency, user, checking, signOut } = useApp();
   const [open, setOpen] = useState(null); // "menu" (the links, where they don't fit) or "account"
   const menu = open === "menu";
@@ -50,10 +50,6 @@ export default function Navbar({ overlay, children, phoneSearch }) {
   const see = overlay && !stuck; // see-through over the sketchbook
   const ownSearch = !children && !see && !NO_SEARCH.test(pathname);
   const middle = children || (ownSearch && <SearchBar variant="pill" className="hidden w-full max-w-[600px] md:flex" />);
-  // on phones the search pill shares the one row with the backpack and the menu, as on Airbnb; the wordmark and the
-  // currency switch give it the room (the switch moves into the menu). `phoneSearch`: the page's own pill (Explore)
-  const phonePill = phoneSearch || (!children && !NO_SEARCH.test(pathname) && <PhoneSearch className="w-full" />);
-  const slim = phonePill ? "max-md:hidden" : "";
   // the links show from tablet width, or from wide screens when the search sits in the middle
   const wide = middle ? "xl" : "md";
 
@@ -78,16 +74,15 @@ export default function Navbar({ overlay, children, phoneSearch }) {
   return (
     <header ref={box} data-testid="navbar"
       className={`sticky inset-x-0 top-0 z-40 border-b bg-background/85 text-foreground backdrop-blur-xl ${see ? "md:absolute md:border-transparent md:bg-transparent md:backdrop-blur-none" : overlay ? "md:fixed" : ""}`}>
-      <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-8 md:gap-6">
+      <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-4 sm:px-8">
         <Link to="/" data-testid="nav-logo" className="shrink-0">
-          <Logo wordClassName={`text-[17px] ${slim}`} />
+          <Logo />
         </Link>
-        {phonePill && <div className="min-w-0 flex-1 md:hidden">{phonePill}</div>}
         <nav className={`hidden items-center gap-7 text-[15px] ${wide === "xl" ? "xl:flex" : "md:flex"}`}>{links.map(navLink)}</nav>
-        {middle && <div className="flex min-w-0 flex-1 justify-center max-md:hidden">{middle}</div>}
+        {middle && <div className="flex min-w-0 flex-1 justify-center">{middle}</div>}
         <div className={`${middle ? "" : "ml-auto"} flex items-center justify-end gap-1`}>
           <button data-testid="currency-toggle" onClick={() => setCurrency(currency === "inr" ? "usd" : "inr")}
-            className={`relative mr-1 rounded-full border border-current/20 px-3 py-1.5 font-mono text-xs transition-colors after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] hover:bg-black/5 ${slim}`} title="Show prices in rupees or US dollars">
+            className="relative mr-1 rounded-full border border-current/20 px-3 py-1.5 font-mono text-xs transition-colors after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] hover:bg-black/5" title="Show prices in rupees or US dollars">
             {currency === "inr" ? "₹ INR" : "$ USD"}
           </button>
           {!hidden("alerts") && <Link to="/alerts" data-testid="nav-alerts-link" className={iconBtn} aria-label="Alerts"><Bell size={18} /></Link>}
@@ -110,6 +105,8 @@ export default function Navbar({ overlay, children, phoneSearch }) {
           </button>
         </div>
       </div>
+      {/* on phones the pill is there from the first screen, the home page included */}
+      {!children && !NO_SEARCH.test(pathname) && <div className="px-4 pb-3 md:hidden"><PhoneSearch className="w-full" /></div>}
       {menu && (
         <nav id="nav-menu" data-testid="nav-menu"
           className={`${panel} ${wide === "xl" ? "xl:hidden" : "md:hidden"}`}>
@@ -117,11 +114,6 @@ export default function Navbar({ overlay, children, phoneSearch }) {
             <NavLink key={to} to={to} data-testid={`${id}-menu`} onClick={() => setMenu(false)}
               className={({ isActive }) => `${item} ${isActive ? "text-coral" : ""} ${to === "/search" ? phoneTabs : ""}`}>{l}</NavLink>
           ))}
-          {/* the currency switch, where the phone's top row gave its place to the search */}
-          {slim && (
-            <button type="button" data-testid="currency-toggle-menu" onClick={() => { setCurrency(currency === "inr" ? "usd" : "inr"); setMenu(false); }}
-              className={`${item} mt-1 border-t border-[#e7dece] md:hidden`}>prices in {currency === "inr" ? "$ usd" : "₹ inr"}</button>
-          )}
           {/* log in / log out: only where the phone tabs aren't (their last tab is the account) */}
           {!checking && !phoneTabs && (
             <div className="mt-1 flex flex-col border-t border-[#e7dece] pt-1 md:hidden" data-testid="nav-menu-account">

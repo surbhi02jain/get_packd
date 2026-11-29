@@ -429,7 +429,7 @@ export function SearchPill({ params, onOpen, className = "" }) {
   const budget = budgetLabel(+params.min_price || null, +params.max_price || null, currency);
   return (
     <button data-testid="search-pill-phone" onClick={onOpen}
-      className={`flex min-w-0 items-center gap-3 rounded-full border border-[#e7dece] bg-[#fffdf9] px-4 py-2 text-left shadow-[0_1px_2px_rgba(0,0,0,.08),0_4px_12px_rgba(0,0,0,.05)] ${className}`}>
+      className={`flex min-w-0 items-center gap-3 rounded-full border border-[#e7dece] bg-[#fffdf9] px-5 py-2.5 text-left shadow-[0_3px_10px_rgba(0,0,0,.1)] ${className}`}>
       <Search size={18} strokeWidth={2.4} className="shrink-0 text-[#16181b]" />
       <span className="min-w-0">
         <span className="block truncate text-sm font-semibold text-[#16181b]">{where}</span>
