@@ -55,7 +55,7 @@ export function ListDepartures() {
       <main id="main" className="mx-auto grid max-w-[1300px] gap-10 px-4 py-12 sm:px-8 lg:grid-cols-2">
         <div>
           <p className="label-mono">For Indian operators</p>
-          <h1 className="mt-3 font-display text-4xl font-light leading-[1.04] sm:text-5xl lg:text-6xl">List your departures. <span>Keep your margins.</span></h1>
+          <h1 className="mt-3 font-display text-[1.75rem] font-light leading-[1.04] sm:text-5xl lg:text-6xl">List your departures. <span>Keep your margins.</span></h1>
           <p className="mt-4 max-w-lg text-muted-foreground">getPackd shows every group departure in one place. Travellers enquire with you directly — we never sit between you and your customer.</p>
           <div className="mt-8 space-y-4">
             {props.map(([I, t, s]) => <div key={t} className="flex gap-4 rounded-[24px] bg-card p-5 shadow-soft"><I className="shrink-0 text-[#16181b]" /><div><p className="font-display text-xl">{t}</p><p className="text-sm text-muted-foreground">{s}</p></div></div>)}
@@ -99,7 +99,7 @@ export function Alerts() {
     <div className="min-h-screen">
       <Navbar />
       <main id="main" className="mx-auto max-w-[900px] px-4 py-12 sm:px-8">
-        <h1 className="font-display text-4xl sm:text-5xl">Your alerts</h1>
+        <h1 className="font-display text-[1.75rem] sm:text-5xl">Your alerts</h1>
         <p className="mt-2 text-muted-foreground">“Notify me” saved searches for new departures and price drops. Save one from any results page.</p>
         {!user && <p className="mt-6" data-testid="alerts-login">Alerts are kept on your account. <Link to="/login" state={{ from: "/alerts" }} className="font-semibold text-coral underline">Log in</Link> to see yours.</p>}
         <div className="mt-6 space-y-3">

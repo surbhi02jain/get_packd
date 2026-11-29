@@ -144,7 +144,7 @@ function DestinationRow({ dests }) {
   return (
     <section className="mt-8 w-full text-left" data-testid="home-destinations">
       <div className="flex items-baseline justify-between">
-        <h2 className="text-[17px] font-semibold">Where groups are going</h2>
+        <h2 className="text-[16px] font-semibold">Where groups are going</h2>
         <Link to="/search" className="-my-2 py-2 text-[14px] font-medium text-coral" data-testid="home-destinations-all">See all</Link>
       </div>
       <div className="-mx-4 mt-3 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none]">
@@ -158,7 +158,7 @@ function DestinationRow({ dests }) {
                 : <TripPhoto src={d.image} dest={d.slug} seed={d.slug} alt="" loading="lazy" className="h-full w-full object-cover" />}
               <span className="absolute left-2 top-2 rounded-full bg-[#fffdf9]/95 px-2.5 py-1 text-[12px] font-semibold leading-none text-[#16181b] shadow-[0_1px_3px_rgba(0,0,0,.15)]">{d.count} {d.count === 1 ? "departure" : "departures"}</span>
             </div>
-            <p className="mt-2 truncate text-[15px] font-semibold">{d.destination}</p>
+            <p className="mt-2 truncate text-[14px] font-semibold">{d.destination}</p>
             <p className="truncate text-[13px] text-[#5b6066]">from {money(d.min_price, currency, d.dtype === "international", true)}</p>
           </Link>
         )) : [0, 1, 2].map((i) => <div key={i} className={`${card} aspect-[4/5] animate-pulse rounded-[6px] bg-[#ebe3d3]`} />)}

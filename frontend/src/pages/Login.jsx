@@ -169,7 +169,7 @@ export default function Login({ mode = "login" }) {
 
               <section className="relative order-1 flex flex-col p-6 sm:p-9 md:order-2">
                 <p className="text-[12px] font-medium uppercase tracking-[.14em] text-[#5f656b]">{signup ? "Sign up" : "Log in"} · optional</p>
-                <h1 className="mt-3 text-[clamp(2rem,3.4vw,2.7rem)] font-light leading-[1.05] tracking-[-.015em] text-[#16181b]">
+                <h1 className="mt-3 text-[clamp(1.65rem,3.4vw,2.7rem)] font-light leading-[1.05] tracking-[-.015em] text-[#16181b]">
                   {signup ? "Get your passport." : "Welcome back."}
                 </h1>
                 <p className="mt-3 max-w-[380px] text-[15px] leading-relaxed text-[#5b6066]">

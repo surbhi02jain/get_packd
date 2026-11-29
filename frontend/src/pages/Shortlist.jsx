@@ -54,7 +54,7 @@ export function Shortlist() {
       <Navbar />
       <main id="main" className="mx-auto max-w-[1200px] px-4 py-10 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><h1 className="font-display text-4xl sm:text-5xl">Your shortlist</h1><p className="mt-2 text-muted-foreground" data-testid="shortlist-where">
+          <div><h1 className="font-display text-[1.75rem] sm:text-5xl">Your shortlist</h1><p className="mt-2 text-muted-foreground" data-testid="shortlist-where">
             {user ? <>Saved on your account, so it's on every device you log in on. Share it and let friends vote.</>
               : <>Saved on this device. Share it and let friends vote. <Link to="/signup" state={{ from: "/shortlist" }} data-testid="shortlist-signup" className="text-coral underline-offset-2 hover:underline">Sign up</Link> to keep it on every device (optional).</>}
           </p></div>
@@ -108,7 +108,7 @@ export function SharedShortlist() {
       <Navbar />
       <main id="main" className="mx-auto max-w-[1000px] px-4 py-10 sm:px-8">
         <p className="label-mono">Shared shortlist</p>
-        <h1 className="mt-2 font-display text-4xl sm:text-5xl">{data?.shortlist.name || "…"}</h1>
+        <h1 className="mt-2 font-display text-[1.75rem] sm:text-5xl">{data?.shortlist.name || "…"}</h1>
         <input data-testid="voter-name-input" value={voter} onChange={(e) => setVoter(e.target.value)} placeholder="Your name (to vote)" className="mt-5 w-full max-w-xs rounded-2xl border bg-background px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-coral" />
         <div className="mt-6 space-y-4">
           {isLoading && <div className="shimmer h-32 rounded-[24px]" />}

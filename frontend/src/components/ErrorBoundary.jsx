@@ -22,7 +22,7 @@ export default class ErrorBoundary extends Component {
     return (
       <main id="main" className="grid min-h-screen place-items-center bg-[#f8f4ec] px-5 text-center" data-testid="page-error">
         <div className="max-w-md">
-          <h1 className="text-[clamp(1.8rem,4vw,2.6rem)] font-light text-[#16181b]">Something went wrong on this page</h1>
+          <h1 className="text-[clamp(1.6rem,4vw,2.6rem)] font-light text-[#16181b]">Something went wrong on this page</h1>
           <p className="mt-3 text-[15px] text-[#5b6066]">Sorry about that. Reloading usually fixes it; if not, the rest of the site still works.</p>
           <p className="mt-8 flex flex-wrap justify-center gap-3 text-[15px] font-semibold">
             <button onClick={() => window.location.reload()} className="rounded-2xl bg-coral px-5 py-2.5 text-white">Reload the page</button>

@@ -26,8 +26,8 @@ import { usePageTitle } from "@/lib/pageTitle";
 /** A section heading in light Jost, with a handwritten aside in blue ink. */
 function Heading({ children, aside }) {
   return (
-    <h2 className="flex flex-wrap items-baseline gap-x-3 text-[26px] font-light leading-tight text-[#16181b]">
-      {children}{aside && <span className="font-['Caveat'] text-[22px] text-coral">{aside}</span>}
+    <h2 className="flex flex-wrap items-baseline gap-x-3 text-[22px] font-light leading-tight text-[#16181b] sm:text-[26px]">
+      {children}{aside && <span className="font-['Caveat'] text-[19px] text-coral sm:text-[22px]">{aside}</span>}
     </h2>
   );
 }
@@ -144,7 +144,7 @@ export default function TripDetail() {
         <Link to="/search" className="-my-2 inline-flex items-center gap-1.5 py-2 text-sm font-medium text-[#5b6066] hover:text-[#16181b]"><ArrowLeft size={15} /> All trips</Link>
 
         <header className="mt-4" data-testid="trip-hero">
-          <h1 className="text-[clamp(2rem,4vw,3.2rem)] font-light leading-[1.05] tracking-[-.01em] text-[#16181b]" data-testid="trip-title">{trip.title}</h1>
+          <h1 className="text-[clamp(1.65rem,4vw,3.2rem)] font-light leading-[1.05] tracking-[-.01em] text-[#16181b]" data-testid="trip-title">{trip.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-[#5b6066]">
             <span className="font-medium text-[#16181b]">{place}</span><span aria-hidden>·</span>
             <span>by <Link to={`/operator/${op.id}`} className="font-medium text-[#16181b] underline underline-offset-2" data-testid="trip-operator-link">{op.name}</Link></span>

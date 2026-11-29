@@ -47,7 +47,7 @@ export default function TripTile({ card, cluster, showTrue = true, onHover, wome
             </span>
           </div>
         </div>
-        <div className="mt-3 text-[15px] leading-[20px]">
+        <div className="mt-3 text-[14px] leading-[19px] sm:text-[15px] sm:leading-[20px]">
           <div className="flex items-start justify-between gap-2">
             <p className="truncate font-semibold text-[#16181b]">{card.title}</p>
             {card.rating != null && <p className="flex shrink-0 items-center gap-1 text-[#16181b]"><Star size={12} className="fill-[#16181b] text-[#16181b]" /> {card.rating}</p>}
@@ -65,7 +65,7 @@ export default function TripTile({ card, cluster, showTrue = true, onHover, wome
           <p className="truncate text-[#5b6066]">{fmtRange(card.start, card.end)}{more > 0 && ` · +${more} more ${more === 1 ? "date" : "dates"}`}</p>
           <p className="mt-1.5 text-[#16181b]" data-testid="card-price">
             {/* "from": the operator gives only a starting price for this date */}
-            {card.price_from && <span className="text-[#5b6066]">from </span>}<span className="font-['Caveat'] text-[24px] leading-none text-coral">{money(price, currency, card.dtype === "international")}</span> per person
+            {card.price_from && <span className="text-[#5b6066]">from </span>}<span className="font-['Caveat'] text-[22px] leading-none text-coral sm:text-[24px]">{money(price, currency, card.dtype === "international")}</span> per person
             {/* written as the operator lists it: "₹9,400 per person + 5% GST" */}
             {card.gst_extra && <span className="text-[#5b6066]"> + 5% GST</span>}
           </p>

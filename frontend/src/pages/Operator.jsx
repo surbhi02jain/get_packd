@@ -71,7 +71,7 @@ export default function Operator() {
             <span className="grid h-20 w-20 place-items-center rounded-full bg-[#16181b] font-display text-3xl font-bold text-white">{op.name.split(" ").slice(0, 2).map((w) => w[0]).join("")}</span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-3">{op.trips_imported !== false && <SampleBadge />}<span className="label-mono">{LABELS.op_type[op.category]}</span></div>
-              <h1 className="mt-2 font-display text-4xl font-light sm:text-5xl" data-testid="operator-name">{op.name}</h1>
+              <h1 className="mt-2 font-display text-[1.75rem] font-light sm:text-5xl" data-testid="operator-name">{op.name}</h1>
               {op.bio && <p className="mt-2 max-w-2xl text-muted-foreground">{op.bio}</p>}
               <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
                 <VerifiedStamp status={op.verified_status} />
@@ -118,7 +118,7 @@ export default function Operator() {
         </div>}
         <ExternalReviews op={op} />
         <section>
-          <h2 className="text-[26px] font-light leading-tight text-[#16181b]">Upcoming departures <span className="text-muted-foreground">({departures.length})</span></h2>
+          <h2 className="text-[22px] font-light leading-tight text-[#16181b] sm:text-[26px]">Upcoming departures <span className="text-muted-foreground">({departures.length})</span></h2>
           {departures.length === 0 && <p className="mt-4 text-muted-foreground" data-testid="operator-no-departures">We don't have this operator's departures yet. {op.website && <a href={op.website} target="_blank" rel="noreferrer" className="underline">See their trips on their website.</a>}</p>}
           {/* the same trip cards as Explore and the trip page */}
           <div className="mt-6 grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-6 gap-y-10">{departures.slice(0, 12).map((c) => <TripTile key={c.dep_id} card={c} />)}</div>

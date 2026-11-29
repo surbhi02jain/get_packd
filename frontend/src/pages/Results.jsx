@@ -164,7 +164,7 @@ export default function Results({ preset = {}, title, sub }) {
           {heading && (
             <header className="mb-4 flex items-start justify-between gap-4" data-testid={title ? "category-header" : "results-hero"}>
               <div className="min-w-0">
-                <h1 className="font-['Jost'] text-[clamp(1.9rem,3.2vw,2.8rem)] font-light leading-[1.08] tracking-[-.015em] text-[#16181b]">
+                <h1 className="font-['Jost'] text-[clamp(1.6rem,3.2vw,2.8rem)] font-light leading-[1.08] tracking-[-.015em] text-[#16181b]">
                   {title || <>Group trips in <span className="text-coral">{place}.</span></>}
                 </h1>
                 {sub && <p className="mt-1 text-[15px] text-[#5b6066]">{sub}</p>}
@@ -172,13 +172,13 @@ export default function Results({ preset = {}, title, sub }) {
               </div>
               {/* the painting, as a little print tucked beside the heading */}
               {painting && <img src={painting} alt="" width="480" height="600" data-testid="results-painting"
-                className="w-[72px] shrink-0 -rotate-2 rounded-[4px] shadow-[0_1px_2px_rgba(60,45,20,.12),0_8px_14px_-8px_rgba(60,45,20,.4)]" />}
+                className="w-14 shrink-0 -rotate-2 sm:w-[72px] rounded-[4px] shadow-[0_1px_2px_rgba(60,45,20,.12),0_8px_14px_-8px_rgba(60,45,20,.4)]" />}
             </header>
           )}
           {!heading && (
             <header className="mb-6" data-testid="results-hero">
               <InkLabel>Explore</InkLabel>
-              <InkTitle as="h1" className="mt-2 !text-[clamp(1.9rem,3.2vw,2.8rem)]" ink="side by side.">Every group trip,</InkTitle>
+              <InkTitle as="h1" className="mt-2 !text-[clamp(1.6rem,3.2vw,2.8rem)]" ink="side by side.">Every group trip,</InkTitle>
             </header>
           )}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">

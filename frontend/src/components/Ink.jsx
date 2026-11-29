@@ -17,7 +17,7 @@ export const InkLabel = ({ children, className = "" }) => (
 /** Section heading in light Jost; `ink` is a word or two after it in blue, as if added later in pen. */
 export const InkTitle = ({ children, ink, className = "", as: Tag = "h2" }) => (
   <Reveal delay={0.05}>
-    <Tag className={`font-['Jost'] text-[clamp(2.1rem,4.4vw,3.6rem)] font-light leading-[1.04] tracking-[-.015em] text-[#16181b] ${className}`}>
+    <Tag className={`font-['Jost'] text-[clamp(1.65rem,4.4vw,3.6rem)] font-light leading-[1.04] tracking-[-.015em] text-[#16181b] ${className}`}>
       {children}{ink && <> <span className="text-coral">{ink}</span></>}
     </Tag>
   </Reveal>
