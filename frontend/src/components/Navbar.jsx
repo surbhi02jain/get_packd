@@ -5,6 +5,10 @@ import { useApp } from "@/context/AppState";
 import Logo from "@/components/Logo";
 import { hidden } from "@/lib/constants";
 import { hasTabs } from "@/components/MobileTabBar";
+import SearchBar, { PhoneSearch } from "@/components/SearchBar";
+
+// pages that get no search in the bar: logging in and admin
+const NO_SEARCH = /^\/(admin|login|signup)/;
 
 const links = [
   ["/search", "Explore", "nav-explore-link"],
@@ -20,6 +24,9 @@ const links = [
 // `children` go in the middle of the bar (the Explore page puts its search there), and push the links to wider
 // screens. Wherever the links don't fit, a menu button on the right holds them. An account is optional: "log in" sits
 // at the end (in the menu on phones), and once logged in your initial opens a small account menu.
+// The search is always in reach: every other page gets the compact search in the middle (a pill under the bar on
+// phones). On the home page the big search (#hero-search) is the search until it scrolls away; then the bar pins
+// to the top, solid, with the compact search in it, as on Airbnb.
 export default function Navbar({ overlay, children }) {
   const { hearts, currency, setCurrency, user, checking, signOut } = useApp();
   const [open, setOpen] = useState(null); // "menu" (the links, where they don't fit) or "account"
@@ -31,8 +38,19 @@ export default function Navbar({ overlay, children }) {
   const onAuthPage = /^\/(login|signup)/.test(pathname);
   // on a phone the bottom tabs (MobileTabBar) hold Explore, the shortlist and log in, so the top bar leaves them out
   const phoneTabs = hasTabs(pathname) ? "max-md:hidden" : "";
+  const [stuck, setStuck] = useState(false); // home page: the big search has scrolled up out of view
+  useEffect(() => {
+    const hero = overlay && document.getElementById("hero-search");
+    if (!hero) return undefined;
+    const watch = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 0));
+    watch.observe(hero);
+    return () => watch.disconnect();
+  }, [overlay]);
+  const see = overlay && !stuck; // see-through over the sketchbook
+  const ownSearch = !children && !see && !NO_SEARCH.test(pathname);
+  const middle = children || (ownSearch && <SearchBar variant="pill" className="hidden w-full max-w-[600px] md:flex" />);
   // the links show from tablet width, or from wide screens when the search sits in the middle
-  const wide = children ? "xl" : "md";
+  const wide = middle ? "xl" : "md";
 
   useEffect(() => setOpen(null), [pathname]);
   useEffect(() => {
@@ -54,14 +72,14 @@ export default function Navbar({ overlay, children }) {
 
   return (
     <header ref={box} data-testid="navbar"
-      className={`${overlay ? "absolute" : "sticky border-b bg-background/85 backdrop-blur-xl"} inset-x-0 top-0 z-40 text-foreground`}>
+      className={`${see ? "absolute" : `${overlay ? "fixed" : "sticky"} border-b bg-background/85 backdrop-blur-xl`} inset-x-0 top-0 z-40 text-foreground`}>
       <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-4 sm:px-8">
         <Link to="/" data-testid="nav-logo" className="shrink-0">
           <Logo />
         </Link>
         <nav className={`hidden items-center gap-7 text-[15px] ${wide === "xl" ? "xl:flex" : "md:flex"}`}>{links.map(navLink)}</nav>
-        {children && <div className="flex min-w-0 flex-1 justify-center">{children}</div>}
-        <div className={`${children ? "" : "ml-auto"} flex items-center justify-end gap-1`}>
+        {middle && <div className="flex min-w-0 flex-1 justify-center">{middle}</div>}
+        <div className={`${middle ? "" : "ml-auto"} flex items-center justify-end gap-1`}>
           <button data-testid="currency-toggle" onClick={() => setCurrency(currency === "inr" ? "usd" : "inr")}
             className="relative mr-1 rounded-full border border-current/20 px-3 py-1.5 font-mono text-xs transition-colors after:absolute after:-inset-x-1 after:-inset-y-2 after:content-[''] hover:bg-black/5" title="Show prices in rupees or US dollars">
             {currency === "inr" ? "₹ INR" : "$ USD"}
@@ -86,6 +104,7 @@ export default function Navbar({ overlay, children }) {
           </button>
         </div>
       </div>
+      {ownSearch && <div className="px-4 pb-3 md:hidden"><PhoneSearch className="w-full" /></div>}
       {menu && (
         <nav id="nav-menu" data-testid="nav-menu"
           className={`${panel} ${wide === "xl" ? "xl:hidden" : "md:hidden"}`}>

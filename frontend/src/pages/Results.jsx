@@ -2,13 +2,12 @@ import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useInfiniteQuery, keepPreviousData } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { BellPlus, List, Loader2, Map as MapIcon, Search, Wand2 } from "lucide-react";
-import { LABELS, hidden } from "@/lib/constants";
-import { fmtRange } from "@/lib/format";
+import { BellPlus, List, Loader2, Map as MapIcon, Wand2 } from "lucide-react";
+import { hidden } from "@/lib/constants";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SearchBar, { budgetLabel, travellersLabel } from "@/components/SearchBar";
+import SearchBar, { SearchPill } from "@/components/SearchBar";
 import FilterRail from "@/components/FilterRail";
 import TripTile from "@/components/TripTile";
 import StyleBar from "@/components/StyleBar";
@@ -28,31 +27,6 @@ import { InkLabel, InkTitle } from "@/components/Ink";
 const FILTER_KEYS = ["gender", "dtype", "place", "country", "visa_easy", "dur", "climate", "incl", "op_type", "operator"];
 
 const titleCase = (s) => s.replace(/\b\w/g, (c) => c.toUpperCase());
-
-const FLEX_LABEL = { 2: "±2 days", month: "whole month", any: "any time" };
-
-/**
- * On a phone: where, when, who and budget as two lines beside a search icon, which opens the full search (four
- * pickers don't fit in a row there). Wide screens have the search itself in the header (SearchBar variant "pill").
- */
-function SearchPill({ params, onOpen, className = "" }) {
-  const { currency } = useApp();
-  const who = [travellersLabel(+params.seats || 0), params.gender === "women_only" ? "Women-only" : null].filter(Boolean).join(" · ")
-    || (params.as ? params.as.split(",").map((a) => LABELS.as[a]).filter(Boolean).join(", ") : null);
-  const where = params.q ? titleCase(params.q) : "Anywhere";
-  const when = params.start ? `${fmtRange(params.start, params.end || params.start)}${FLEX_LABEL[params.flex] ? ` · ${FLEX_LABEL[params.flex]}` : ""}` : "Any dates";
-  const budget = budgetLabel(+params.min_price || null, +params.max_price || null, currency);
-  return (
-    <button data-testid="search-pill-phone" onClick={onOpen}
-      className={`flex min-w-0 items-center gap-3 rounded-full border border-[#e7dece] bg-[#fffdf9] px-5 py-2.5 text-left shadow-[0_3px_10px_rgba(0,0,0,.1)] ${className}`}>
-      <Search size={18} strokeWidth={2.4} className="shrink-0 text-[#16181b]" />
-      <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold text-[#16181b]">{where}</span>
-        <span className="block truncate text-xs text-[#5b6066]">{[when, who, budget].filter(Boolean).join(" · ")}</span>
-      </span>
-    </button>
-  );
-}
 
 function GridSkeleton() {
   return (

@@ -73,7 +73,8 @@ function Hero({ dests, stats }) {
   }, [step]);
 
   return (
-    <section ref={ref} data-testid="home-hero" className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden bg-[#f8f4ec]">
+    // z-20, above the sections after it: the Navbar inside pins to the top of the screen once the search scrolls away
+    <section ref={ref} data-testid="home-hero" className="relative z-20 flex min-h-[100svh] flex-col overflow-hidden bg-[#f8f4ec]">
       <Navbar overlay />
       {/* the stage: the book, the name out of focus behind it, an arrow either side and the place underneath */}
       {/* on phones the book's size is set by the screen's width, so extra height is only empty paper pushing the search
@@ -143,7 +144,7 @@ function WhereNext({ className = "", testId, atTop = false, stats }) {
           {stats ? `${stats.departures.toLocaleString("en-IN")} departures from ${stats.operators} operators` : "Every operator's departures"}, with dates and prices read from their own sites. Find the one that fits, then book with the operator.
         </p>
       </Fade>
-      <Fade delay={0.2} className="mx-auto mt-6 max-w-[1040px] text-left sm:mt-10"><SearchBar /></Fade>
+      <Fade delay={0.2} className="mx-auto mt-6 max-w-[1040px] text-left sm:mt-10"><div id="hero-search"><SearchBar /></div></Fade>
     </div>
   );
 }
