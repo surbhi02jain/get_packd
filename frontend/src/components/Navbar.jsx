@@ -25,9 +25,8 @@ const links = [
 // screens. Wherever the links don't fit, a menu button on the right holds them. An account is optional: "log in" sits
 // at the end (in the menu on phones), and once logged in your initial opens a small account menu.
 // The search is always in reach: every other page gets the compact search in the middle, and on phones a pill under
-// the bar, pinned from the first screen. On a wide home page (`overlay`) the bar lies see-through over the
-// sketchbook and the big search (#hero-search) is the search until it scrolls away; then the bar pins to the top,
-// solid, with the compact search in it, as on Airbnb.
+// the bar. On the home page (`overlay`) the big search (#hero-search) is the search until it scrolls away; then the
+// compact search joins the bar (pinned to the top, solid, on wide screens), as on Airbnb.
 export default function Navbar({ overlay, children }) {
   const { hearts, currency, setCurrency, user, checking, signOut } = useApp();
   const [open, setOpen] = useState(null); // "menu" (the links, where they don't fit) or "account"
@@ -105,8 +104,12 @@ export default function Navbar({ overlay, children }) {
           </button>
         </div>
       </div>
-      {/* on phones the pill is there from the first screen, the home page included */}
-      {!children && !NO_SEARCH.test(pathname) && <div className="px-4 pb-3 md:hidden"><PhoneSearch className="mx-auto w-full max-w-[280px] justify-center" /></div>}
+      {/* the phone pill; on the home page it only drops in once the big search has scrolled away, laid over the page (not pushing it) */}
+      {!children && !see && !NO_SEARCH.test(pathname) && (
+        <div className={`px-4 pb-3 md:hidden ${overlay ? "absolute inset-x-0 top-full border-b border-[#e7dece] bg-background/85 backdrop-blur-xl" : ""}`}>
+          <PhoneSearch className="mx-auto w-full max-w-[280px] justify-center" />
+        </div>
+      )}
       {menu && (
         <nav id="nav-menu" data-testid="nav-menu"
           className={`${panel} ${wide === "xl" ? "xl:hidden" : "md:hidden"}`}>

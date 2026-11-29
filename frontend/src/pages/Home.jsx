@@ -76,8 +76,8 @@ function Hero({ dests, stats }) {
     <section ref={ref} data-testid="home-hero" className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden bg-[#f8f4ec]">
       {/* the stage: the book, the name out of focus behind it, an arrow either side and the place underneath */}
       {/* on phones the book's size is set by the screen's width, so extra height is only empty paper: a fixed 400px
-          stage keeps the same book, and it tucks its empty top (once under the see-through bar) up under the top bar */}
-      <div className="relative h-[400px] shrink-0 max-md:-mt-14 sm:h-[66svh] sm:min-h-[470px]">
+          stage keeps the same book */}
+      <div className="relative h-[400px] shrink-0 sm:h-[66svh] sm:min-h-[470px]">
         {/* the name, out of focus behind the book: decoration (the page's heading is the line under the book) */}
         <p aria-hidden className={`pointer-events-none absolute inset-x-0 select-none text-center font-['Jost'] font-medium leading-none tracking-[.01em] text-coral/75 blur-[7px] transition-opacity duration-700 ${box ? "" : "opacity-0"}`}
           style={{ top: box ? box.top - nameSize * (narrow ? 0.85 : 0.6) : 0, fontSize: nameSize || "12vw" }}>getPackd</p>
@@ -111,11 +111,12 @@ function Hero({ dests, stats }) {
         </div>
       </div>
 
-      {/* where to next, and the search */}
-      <div className="relative z-20 mx-auto flex w-full max-w-[1200px] flex-1 flex-col items-center px-4 pt-6 sm:px-8">
+      {/* where to next, and the search: on phones before the book, so the headline and the whole search fit on the
+          first screen, as they do on a wide one */}
+      <div className="relative z-20 mx-auto flex w-full max-w-[1200px] flex-1 flex-col items-center px-4 pt-6 max-md:order-first sm:px-8">
         <WhereNext className="w-full" testId="hero-what" atTop stats={stats} />
         <button onClick={() => document.getElementById("home-below")?.scrollIntoView({ behavior: "smooth" })} data-testid="hero-scroll" aria-label="Scroll down"
-          className="mt-auto p-2 pb-6 pt-8 text-[#a8acaf] transition-colors hover:text-[#16181b]">
+          className="mt-auto p-2 pb-6 pt-8 text-[#a8acaf] transition-colors hover:text-[#16181b] max-md:hidden">
           <svg viewBox="0 0 30 16" className="h-4 w-[30px]" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden><path d="M1 1 L15 8 L29 1 M1 8 L15 15 L29 8" /></svg>
         </button>
       </div>
@@ -142,8 +143,7 @@ function WhereNext({ className = "", testId, atTop = false, stats }) {
           {stats ? `${stats.departures.toLocaleString("en-IN")} departures from ${stats.operators} operators` : "Every operator's departures"}, with dates and prices read from their own sites. Find the one that fits, then book with the operator.
         </p>
       </Fade>
-      {/* not on phones: there the search is the pill pinned under the top bar from the start (Navbar) */}
-      <Fade delay={0.2} className="mx-auto mt-10 max-w-[1040px] text-left max-md:hidden"><div id="hero-search"><SearchBar /></div></Fade>
+      <Fade delay={0.2} className="mx-auto mt-6 max-w-[1040px] text-left md:mt-10"><div id="hero-search"><SearchBar /></div></Fade>
     </div>
   );
 }
