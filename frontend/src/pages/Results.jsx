@@ -151,7 +151,7 @@ export default function Results({ preset = {}, title, sub }) {
         <Navbar><SearchBar variant="pill" initial={params} onSearch={update} onLive={update} className="hidden w-full max-w-[600px] md:flex" /></Navbar>
         <div className="border-b border-[#e7dece] bg-[#f8f4ec]" data-testid="sticky-search">
           <div className="mx-auto max-w-[2000px] px-4 pt-3 sm:px-6 lg:px-10">
-            <SearchPill params={params} onOpen={() => setSearching(true)} className={`mb-3 w-full md:hidden ${searching ? "invisible" : ""}`} />
+            <SearchPill params={params} onOpen={() => setSearching(true)} className={`mx-auto mb-3 w-full max-w-[280px] justify-center md:hidden ${searching ? "invisible" : ""}`} />
             <StyleBar counts={data?.facets?.style} active={params.style && !params.style.includes(",") ? params.style : null}
               onPick={(s, also) => update({ style: s, ...also })} filterCount={filterCount} onFilters={() => setFiltersOpen(true)}
               womenOnly={params.gender === "women_only"} onWomenOnly={(on) => update({ gender: on ? "women_only" : null })} />

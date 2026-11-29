@@ -106,7 +106,7 @@ export default function Navbar({ overlay, children }) {
         </div>
       </div>
       {/* on phones the pill is there from the first screen, the home page included */}
-      {!children && !NO_SEARCH.test(pathname) && <div className="px-4 pb-3 md:hidden"><PhoneSearch className="w-full" /></div>}
+      {!children && !NO_SEARCH.test(pathname) && <div className="px-4 pb-3 md:hidden"><PhoneSearch className="mx-auto w-full max-w-[280px] justify-center" /></div>}
       {menu && (
         <nav id="nav-menu" data-testid="nav-menu"
           className={`${panel} ${wide === "xl" ? "xl:hidden" : "md:hidden"}`}>
