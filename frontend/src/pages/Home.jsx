@@ -73,13 +73,11 @@ function Hero({ dests, stats }) {
   }, [step]);
 
   return (
-    // z-20, above the sections after it: the Navbar inside pins to the top of the screen once the search scrolls away
-    <section ref={ref} data-testid="home-hero" className="relative z-20 flex min-h-[100svh] flex-col overflow-hidden bg-[#f8f4ec]">
-      <Navbar overlay />
+    <section ref={ref} data-testid="home-hero" className="relative z-10 flex min-h-[100svh] flex-col overflow-hidden bg-[#f8f4ec]">
       {/* the stage: the book, the name out of focus behind it, an arrow either side and the place underneath */}
-      {/* on phones the book's size is set by the screen's width, so extra height is only empty paper pushing the search
-          below the fold: a fixed 400px stage keeps the same book and lifts the search ~150px */}
-      <div className="relative h-[400px] shrink-0 sm:h-[66svh] sm:min-h-[470px]">
+      {/* on phones the book's size is set by the screen's width, so extra height is only empty paper: a fixed 400px
+          stage keeps the same book, and it tucks its empty top (once under the see-through bar) up under the top bar */}
+      <div className="relative h-[400px] shrink-0 max-md:-mt-14 sm:h-[66svh] sm:min-h-[470px]">
         {/* the name, out of focus behind the book: decoration (the page's heading is the line under the book) */}
         <p aria-hidden className={`pointer-events-none absolute inset-x-0 select-none text-center font-['Jost'] font-medium leading-none tracking-[.01em] text-coral/75 blur-[7px] transition-opacity duration-700 ${box ? "" : "opacity-0"}`}
           style={{ top: box ? box.top - nameSize * (narrow ? 0.85 : 0.6) : 0, fontSize: nameSize || "12vw" }}>getPackd</p>
@@ -144,7 +142,8 @@ function WhereNext({ className = "", testId, atTop = false, stats }) {
           {stats ? `${stats.departures.toLocaleString("en-IN")} departures from ${stats.operators} operators` : "Every operator's departures"}, with dates and prices read from their own sites. Find the one that fits, then book with the operator.
         </p>
       </Fade>
-      <Fade delay={0.2} className="mx-auto mt-6 max-w-[1040px] text-left sm:mt-10"><div id="hero-search"><SearchBar /></div></Fade>
+      {/* not on phones: there the search is the pill pinned under the top bar from the start (Navbar) */}
+      <Fade delay={0.2} className="mx-auto mt-10 max-w-[1040px] text-left max-md:hidden"><div id="hero-search"><SearchBar /></div></Fade>
     </div>
   );
 }
@@ -158,7 +157,9 @@ export default function Home() {
     <MotionConfig reducedMotion="user">
       {/* one sheet of warm paper from top to bottom: the sketchbook and the search, then two back pages of the same
           journal (the trip styles and the next departures) */}
-      <div className="overflow-x-clip bg-[#f8f4ec] font-['Jost'] text-[#16181b]">
+      <div className="relative overflow-x-clip bg-[#f8f4ec] font-['Jost'] text-[#16181b]">
+        {/* out here, not in the hero, so it can stay pinned past it */}
+        <Navbar overlay />
         <main id="main">
           <Hero dests={dests} stats={data?.stats} />
           <Journal styles={data?.styles} />

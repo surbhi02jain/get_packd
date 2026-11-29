@@ -20,13 +20,14 @@ const links = [
 ];
 
 // One nav on every page, so nothing moves as you go: the logo, the links beside it, and currency and the shortlist on
-// the right. On the home page (`overlay`) it lies see-through over the sketchbook, with no bar or bottom line.
+// the right. On a wide home page (`overlay`) it lies see-through over the sketchbook, with no bar or bottom line.
 // `children` go in the middle of the bar (the Explore page puts its search there), and push the links to wider
 // screens. Wherever the links don't fit, a menu button on the right holds them. An account is optional: "log in" sits
 // at the end (in the menu on phones), and once logged in your initial opens a small account menu.
-// The search is always in reach: every other page gets the compact search in the middle (a pill under the bar on
-// phones). On the home page the big search (#hero-search) is the search until it scrolls away; then the bar pins
-// to the top, solid, with the compact search in it, as on Airbnb.
+// The search is always in reach: every other page gets the compact search in the middle, and on phones a pill under
+// the bar, pinned from the first screen. On a wide home page (`overlay`) the bar lies see-through over the
+// sketchbook and the big search (#hero-search) is the search until it scrolls away; then the bar pins to the top,
+// solid, with the compact search in it, as on Airbnb.
 export default function Navbar({ overlay, children }) {
   const { hearts, currency, setCurrency, user, checking, signOut } = useApp();
   const [open, setOpen] = useState(null); // "menu" (the links, where they don't fit) or "account"
@@ -72,7 +73,7 @@ export default function Navbar({ overlay, children }) {
 
   return (
     <header ref={box} data-testid="navbar"
-      className={`${see ? "absolute" : `${overlay ? "fixed" : "sticky"} border-b bg-background/85 backdrop-blur-xl`} inset-x-0 top-0 z-40 text-foreground`}>
+      className={`sticky inset-x-0 top-0 z-40 border-b bg-background/85 text-foreground backdrop-blur-xl ${see ? "md:absolute md:border-transparent md:bg-transparent md:backdrop-blur-none" : overlay ? "md:fixed" : ""}`}>
       <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-4 sm:px-8">
         <Link to="/" data-testid="nav-logo" className="shrink-0">
           <Logo />
@@ -104,7 +105,8 @@ export default function Navbar({ overlay, children }) {
           </button>
         </div>
       </div>
-      {ownSearch && <div className="px-4 pb-3 md:hidden"><PhoneSearch className="w-full" /></div>}
+      {/* on phones the pill is there from the first screen, the home page included */}
+      {!children && !NO_SEARCH.test(pathname) && <div className="px-4 pb-3 md:hidden"><PhoneSearch className="w-full" /></div>}
       {menu && (
         <nav id="nav-menu" data-testid="nav-menu"
           className={`${panel} ${wide === "xl" ? "xl:hidden" : "md:hidden"}`}>
