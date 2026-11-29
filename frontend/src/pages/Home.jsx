@@ -14,7 +14,7 @@ import { InkTitle, useInkPage } from "@/components/Ink";
 const Sketchbook = lazy(() => import("@/components/Sketchbook"));
 import Journal from "@/components/Journal";
 import { http } from "@/lib/api";
-import { SKETCHES } from "@/lib/sketches";
+import { SKETCHES, watercolor } from "@/lib/sketches";
 import { usePageTitle } from "@/lib/pageTitle";
 
 const searchFor = (d) => `/search?q=${encodeURIComponent(d.destination)}`;
@@ -131,9 +131,6 @@ function Hero({ dests, stats }) {
 }
 
 // ---------- on phones: where groups are going ----------
-// every place with a sketchbook landmark has its watercolour saved at card size (public/watercolors/<slug>.webp, painted
-// once with the book's own shader), so the cards keep the book's look without loading three.js
-const PAINTED = new Set(SKETCHES.map((s) => s.dest));
 
 /**
  * In the book's place on a phone: the places with the most trips coming up, as cards to swipe through, each with its
@@ -155,8 +152,9 @@ function DestinationRow({ dests }) {
           // by destination too, so the trips shown are the ones counted on the card (the name alone matches more)
           <Link key={d.slug} to={`${searchFor(d)}&dest=${d.slug}`} className={card} data-testid={`home-dest-${d.slug}`}>
             <div className="relative aspect-[4/5] overflow-hidden rounded-[6px] bg-[#f1ebdf] shadow-[0_1px_2px_rgba(60,45,20,.1),0_8px_16px_-10px_rgba(60,45,20,.35)]">
-              {PAINTED.has(d.slug)
-                ? <img src={`${process.env.PUBLIC_URL}/watercolors/${d.slug}.webp`} alt="" loading="lazy" width="480" height="600" className="h-full w-full object-cover" />
+              {/* the book's watercolour of the place, so the cards keep its look without loading three.js */}
+              {watercolor(d.slug)
+                ? <img src={watercolor(d.slug)} alt="" loading="lazy" width="480" height="600" className="h-full w-full object-cover" />
                 : <TripPhoto src={d.image} dest={d.slug} seed={d.slug} alt="" loading="lazy" className="h-full w-full object-cover" />}
               <span className="absolute left-2 top-2 rounded-full bg-[#fffdf9]/95 px-2.5 py-1 text-[12px] font-semibold leading-none text-[#16181b] shadow-[0_1px_3px_rgba(0,0,0,.15)]">{d.count} {d.count === 1 ? "departure" : "departures"}</span>
             </div>

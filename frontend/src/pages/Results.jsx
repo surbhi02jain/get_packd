@@ -7,7 +7,8 @@ import { hidden } from "@/lib/constants";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import SearchBar, { PhoneSearch } from "@/components/SearchBar";
+import SearchBar, { PhoneSearch, useMeta } from "@/components/SearchBar";
+import { watercolor } from "@/lib/sketches";
 import FilterRail from "@/components/FilterRail";
 import TripTile from "@/components/TripTile";
 import StyleBar from "@/components/StyleBar";
@@ -134,6 +135,11 @@ export default function Results({ preset = {}, title, sub }) {
   const filterCount = FILTER_KEYS.reduce((s, k) => s + (set(k) ? String(params[k]).split(",").length : 0), 0)
     + (set("min_price") || set("max_price") ? 1 : 0);
   const place = params.q ? titleCase(data?.corrected_q || params.q) : null;
+  // a place's results carry on the home page's look: its name in blue ink, as the home headlines have it, and the
+  // watercolour of it that the home page's card showed (by `dest` from those cards, or by the place's name)
+  const { data: meta } = useMeta();
+  const destSlug = params.dest || (place && meta?.destinations?.find((d) => d.name.toLowerCase() === place.toLowerCase())?.slug);
+  const painting = !title && destSlug ? watercolor(destSlug) : null;
   const heading = title || (place ? `Group trips in ${place}` : null);
   const pick = (p) => { update({ q: p.destination }); setMobileMap(false); };
   usePageTitle(heading || "Explore trips");
@@ -156,10 +162,17 @@ export default function Results({ preset = {}, title, sub }) {
       <main id="main" className="mx-auto flex max-w-[2000px]">
         <section className={`min-w-0 flex-1 px-4 pb-28 pt-6 sm:px-6 lg:px-10 ${mobileMap ? "max-lg:hidden" : ""} ${mapMode === "full" ? "lg:hidden" : ""}`}>
           {heading && (
-            <header className="mb-4" data-testid={title ? "category-header" : "results-hero"}>
-              <h1 className="font-['Jost'] text-[clamp(1.9rem,3.2vw,2.8rem)] font-light leading-[1.08] tracking-[-.015em] text-[#16181b]">{heading}</h1>
-              {sub && <p className="mt-1 text-[15px] text-[#5b6066]">{sub}</p>}
-              {data?.corrected_q && <p className="mt-1 text-[15px] text-[#5b6066]" data-testid="results-corrected">Showing results for <b className="font-semibold text-[#16181b]">{data.corrected_q}</b>. No trips matched “{params.q}”.</p>}
+            <header className="mb-4 flex items-start justify-between gap-4" data-testid={title ? "category-header" : "results-hero"}>
+              <div className="min-w-0">
+                <h1 className="font-['Jost'] text-[clamp(1.9rem,3.2vw,2.8rem)] font-light leading-[1.08] tracking-[-.015em] text-[#16181b]">
+                  {title || <>Group trips in <span className="text-coral">{place}.</span></>}
+                </h1>
+                {sub && <p className="mt-1 text-[15px] text-[#5b6066]">{sub}</p>}
+                {data?.corrected_q && <p className="mt-1 text-[15px] text-[#5b6066]" data-testid="results-corrected">Showing results for <b className="font-semibold text-[#16181b]">{data.corrected_q}</b>. No trips matched “{params.q}”.</p>}
+              </div>
+              {/* the painting, as a little print tucked beside the heading */}
+              {painting && <img src={painting} alt="" width="480" height="600" data-testid="results-painting"
+                className="w-[72px] shrink-0 -rotate-2 rounded-[4px] shadow-[0_1px_2px_rgba(60,45,20,.12),0_8px_14px_-8px_rgba(60,45,20,.4)]" />}
             </header>
           )}
           {!heading && (

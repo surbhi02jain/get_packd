@@ -87,6 +87,12 @@ export const SKETCHES = [
   { id: "konark", dest: "eastindia", place: "Sun Temple", where: "Konark", stamp: "Odisha", src: "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Konark_Sun_Temple_Puri_district%2C_Odisha%2C_India_3.jpg/1920px-Konark_Sun_Temple_Puri_district%2C_Odisha%2C_India_3.jpg", credit: { by: "Joydeep Chakraborty", license: "CC BY-SA 4.0", page: "https://commons.wikimedia.org/wiki/File:Konark_Sun_Temple_Puri_district,_Odisha,_India_3.jpg" } },
 ];
 
+// a place with a sketchbook landmark has its watercolour saved at card size (public/watercolors/<slug>.webp, painted once
+// with the book's own shader): the home page's cards show it, and so does that place's results page, so the painting
+// tapped on the home page is still there after the tap
+const PAINTED = new Set(SKETCHES.map((s) => s.dest));
+export const watercolor = (slug) => (PAINTED.has(slug) ? `${process.env.PUBLIC_URL}/watercolors/${slug}.webp` : null);
+
 /** A small copy of a sketch's photo, for thumbnails. */
 export const thumb = (src, w = 500) =>
   src.replace(/\/1920px-/, `/${w}px-`).replace(/([?&]w=)\d+/, `$1${w}`);
