@@ -426,13 +426,15 @@ export function SearchPill({ params, onOpen, className = "" }) {
   const where = params.q ? params.q.replace(/\b\w/g, (c) => c.toUpperCase()) : "Anywhere";
   const when = params.start ? `${fmtRange(params.start, params.end || params.start)}${FLEX_LABEL[params.flex] ? ` · ${FLEX_LABEL[params.flex]}` : ""}` : "Any dates";
   const budget = budgetLabel(+params.min_price || null, +params.max_price || null, currency);
+  // nothing searched yet: an invitation in getPackd's own voice instead of "Anywhere · Any dates"
+  const fresh = !params.q && !params.start && !who && !budget;
   return (
-    <button data-testid="search-pill-phone" onClick={onOpen}
+    <button data-testid="search-pill-phone" onClick={onOpen} aria-label={fresh ? "Search trips" : undefined}
       className={`flex min-w-0 items-center gap-3 rounded-full border border-[#e7dece] bg-[#fffdf9] px-5 py-2.5 text-left shadow-[0_3px_10px_rgba(0,0,0,.1)] ${className}`}>
       <Search size={18} strokeWidth={2.4} className="shrink-0 text-[#16181b]" />
       <span className="min-w-0">
-        <span className="block truncate text-sm font-semibold text-[#16181b]">{where}</span>
-        <span className="block truncate text-xs text-[#5b6066]">{[when, who, budget].filter(Boolean).join(" · ")}</span>
+        <span className="block truncate text-sm font-semibold text-[#16181b]">{fresh ? "Let's get you packed" : where}</span>
+        <span className="block truncate text-xs text-[#5b6066]">{fresh ? "Find your next trip & tribe" : [when, who, budget].filter(Boolean).join(" · ")}</span>
       </span>
     </button>
   );
