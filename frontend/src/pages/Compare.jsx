@@ -65,7 +65,7 @@ export default function Compare() {
       <Navbar />
       <main id="main" className="mx-auto max-w-[1100px] px-4 py-10 sm:px-8">
         <h1 className="font-display text-[1.75rem] sm:text-5xl">Compare trips</h1>
-        {!deps || (!isLoading && !n) ? <p className="mt-10" data-testid="compare-empty">Nothing to compare yet. <Link to="/search" className="text-coral underline">Pick up to 4 trips</Link>.</p> : (
+        {!deps || (!isLoading && !n) ? <div className="mt-8" data-testid="compare-empty"><p className="text-[15px] text-[#5b6066]">Nothing to compare yet. Pick up to 4 trips in Explore to see them side by side.</p><Link to="/search" className="mt-5 inline-flex items-center rounded-2xl bg-coral px-5 py-2.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90">Explore trips</Link></div> : (
           <div className="-mx-4 mt-8 snap-x snap-mandatory overflow-x-auto scroll-px-4 px-4 pb-4 sm:mx-0 sm:snap-none sm:px-0" data-testid="compare-table">
             {/* one grid for all the cards, each spanning its rows, so each fact sits level with the same fact next door */}
             <div className="grid gap-x-4 gap-y-2.5" style={cols}>

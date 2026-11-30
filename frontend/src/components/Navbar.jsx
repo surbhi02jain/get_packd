@@ -63,7 +63,7 @@ export default function Navbar({ overlay, children }) {
   }, [open]);
 
   const navLink = ([to, l, id]) => (
-    <NavLink key={to} to={to} data-testid={id} className={({ isActive }) => `lowercase tracking-[.08em] transition-opacity hover:opacity-60 ${isActive ? "text-coral" : ""}`}>{l}</NavLink>
+    <NavLink key={to} to={to} data-testid={id} className={({ isActive }) => `-my-1 py-1 lowercase tracking-[.08em] transition-opacity hover:opacity-60 ${isActive ? "text-coral" : ""}`}>{l}</NavLink>
   );
   const iconBtn = "relative grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-black/5 after:absolute after:-inset-1 after:content-['']";
   const panel = "absolute right-4 top-full z-50 -mt-1 flex w-60 flex-col rounded-2xl border border-[#e7dece] bg-[#fffdf9] p-2 text-[15px] shadow-[0_8px_28px_rgba(22,24,27,.12)] sm:right-8";

@@ -72,7 +72,7 @@ export function Shortlist() {
           {gone > 0 && <p data-testid="shortlist-gone" className="text-muted-foreground">
             {gone === 1 ? "1 trip you saved is" : `${gone} trips you saved are`} no longer listed by {gone === 1 ? "its operator" : "their operators"}, so {gone === 1 ? "it was" : "they were"} taken off your shortlist.</p>}
           {isError && <p data-testid="shortlist-error">Couldn't load your saved trips just now. Please try again in a moment.</p>}
-          {!hearts.length && <p data-testid="shortlist-empty">Tap the heart on any departure to save it here. <Link to="/search" className="underline">Browse trips</Link></p>}
+          {!hearts.length && <div data-testid="shortlist-empty"><p className="text-[15px] text-[#5b6066]">Nothing saved yet. Tap the heart on any trip to save it here.</p><Link to="/search" className="mt-5 inline-flex items-center rounded-2xl bg-coral px-5 py-2.5 text-[15px] font-semibold text-white transition-opacity hover:opacity-90">Explore trips</Link></div>}
           {isLoading && <div className="shimmer h-56 rounded-[24px]" />}
           {data?.items?.length > 0 && <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-x-6 gap-y-10">{data.items.map((c) => <div key={c.dep_id} data-testid={`shortlist-card-${c.dep_id}`}><TripTile card={c} /></div>)}</div>}
         </div>

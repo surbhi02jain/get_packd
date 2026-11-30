@@ -54,7 +54,7 @@ export default function Footer() {
             © {new Date().getFullYear()} getPackd <span aria-hidden>·</span> Dates and prices come from each operator's own website; check there before you book.
           </p>
           <div className="flex items-center gap-5 font-semibold">
-            <button data-testid="footer-currency" onClick={() => setCurrency(currency === "inr" ? "usd" : "inr")} className="hover:underline" title="Currency for international trips">
+            <button data-testid="footer-currency" onClick={() => setCurrency(currency === "inr" ? "usd" : "inr")} className="-my-2 py-2 hover:underline" title="Currency for international trips">
               {currency === "inr" ? "₹ INR" : "$ USD"}
             </button>
             {CONTACT.map(({ label, Icon, href }) => (

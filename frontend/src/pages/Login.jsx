@@ -118,7 +118,7 @@ function Cover({ phase, size: [w, h], onOpen }) {
       initial={false} animate={{ rotateX: phase === "closed" ? 0 : 90 }} transition={{ duration: 0.55, ease: [0.42, 0, 1, 1] }}
       style={{ transformOrigin: "center top", background: COVER, color: GOLD }}
       className="absolute -bottom-2 -left-2 -right-2 top-1/2 z-30 rounded-b-[12px] shadow-[inset_0_10px_14px_-10px_rgba(0,0,0,.45)] outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-4 focus-visible:ring-offset-[#f8f4ec]">
-      <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rotate-90 flex-col items-center justify-center gap-6" style={{ width: h / 2, height: w }}>
+      <span aria-hidden className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rotate-90 flex-col items-center justify-center gap-6" style={{ width: h / 2, height: w }}>
         <span className="text-[13px] font-medium tracking-[.4em]">PASSPORT</span>
         <span className="grid h-24 w-24 place-items-center rounded-full border-[1.5px] border-current shadow-[0_0_0_5px_#0c393f,0_0_0_6px_currentColor]">
           <Plane size={38} strokeWidth={1.2} className="-rotate-45" />
@@ -216,7 +216,7 @@ export default function Login({ mode = "login" }) {
             <div className="relative grid grid-cols-1 grid-rows-[1fr_1fr] rounded-[9px] shadow-[1px_1px_0_#e2d7c1,2px_2px_0_#fffdf9,3px_3px_0_#e2d7c1] md:grid-cols-2 md:grid-rows-none md:overflow-hidden md:rounded-[18px] md:shadow-none" style={{ backgroundColor: "#fffdf9", backgroundImage: GUILLOCHE, perspective: wide ? undefined : 1400 }}>
               {!wide && phase !== "done" && size && <Cover phase={phase} size={size} onOpen={() => setPhase("open")} />}
               <motion.section
-                initial={wide ? { rotateY: 75, opacity: 0.4 } : false} animate={{ rotateY: 0, opacity: phase === "done" ? 1 : 0 }} inert={phase === "done" ? undefined : "true"}
+                initial={wide ? { rotateY: 75, opacity: 0.4 } : false} animate={{ rotateY: 0, opacity: phase === "done" ? 1 : 0 }} inert={phase !== "done"}
                 transition={{ duration: wide ? 0.9 : 0.35, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: "right center" }}
                 className="flex min-w-0 flex-col px-5 pb-5 pt-4 md:block md:min-h-[520px] md:p-9" data-testid={signup ? "passport-photo-page" : "passport-stamps-page"}>
                 <AnimatePresence mode="wait">
@@ -226,7 +226,7 @@ export default function Login({ mode = "login" }) {
                 </AnimatePresence>
               </motion.section>
 
-              <motion.section initial={false} animate={{ opacity: phase === "done" ? 1 : 0 }} transition={{ duration: 0.35 }} inert={phase === "done" ? undefined : "true"}
+              <motion.section initial={false} animate={{ opacity: phase === "done" ? 1 : 0 }} transition={{ duration: 0.35 }} inert={phase !== "done"}
                 className="relative flex min-w-0 flex-col px-5 pb-5 pt-5 md:p-9">
                 <p className="text-[12px] font-medium uppercase tracking-[.14em] text-[#5f656b] max-md:hidden">{signup ? "Sign up" : "Log in"} · optional</p>
                 <h1 className="mt-3 text-[clamp(1.65rem,3.4vw,2.7rem)] font-light leading-[1.05] tracking-[-.015em] text-[#16181b] max-md:hidden">

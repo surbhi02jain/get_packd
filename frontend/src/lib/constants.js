@@ -68,11 +68,11 @@ export const STATUS = {
 };
 
 export const CATEGORY_PAGES = {
-  "women-only-trips": { title: "Women-only Trips", sub: "Women-only group departures from the operators who run them, side by side.", params: { gender: "women_only" } },
-  "solo-travel-60-plus": { title: "Solo Travel for 60+", sub: "Group departures suited to solo travellers over 60.", params: { audience: "seniors_solo" } },
-  "luxury-escapes": { title: "Luxury Escapes", sub: "Group departures the operators themselves describe as luxury or premium.", params: { style: "luxury" } },
-  "offbeat-journeys": { title: "Offbeat Journeys", sub: "Places the itineraries forgot.", params: { style: "offbeat" } },
-  "spiti-group-trips-october": { title: "Spiti Group Trips in October", sub: "Compare every Spiti departure in October side by side.", params: { q: "spiti", start: "2026-10-01", end: "2026-10-31", flex: "0" } },
+  "women-only-trips": { title: "Women-only trips", sub: "Women-only group departures from the operators who run them, side by side.", params: { gender: "women_only" } },
+  "solo-travel-60-plus": { title: "Solo travel for 60+", sub: "Group departures suited to solo travellers over 60.", params: { audience: "seniors_solo" } },
+  "luxury-escapes": { title: "Luxury escapes", sub: "Group departures the operators themselves describe as luxury or premium.", params: { style: "luxury" } },
+  "offbeat-journeys": { title: "Offbeat journeys", sub: "Places the itineraries forgot.", params: { style: "offbeat" } },
+  "spiti-group-trips-october": { title: "Spiti group trips in October", sub: "Compare every Spiti departure in October side by side.", params: { q: "spiti", start: "2026-10-01", end: "2026-10-31", flex: "0" } },
 };
 // the collections the site links to
 export const COLLECTIONS = Object.fromEntries(Object.entries(CATEGORY_PAGES).filter(([slug]) => !HIDDEN.collections.includes(slug)));
