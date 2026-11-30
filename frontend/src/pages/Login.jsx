@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowRight, Eye, EyeOff, Plane } from "lucide-react";
@@ -47,15 +47,15 @@ function PhotoPage({ name }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[.12em] text-[#5f656b] md:tracking-[.2em]">
-        <span>Passport</span><span className="max-md:hidden">getPackd</span>
+        <span>Traveller's passport</span><span>getPackd</span>
       </div>
-      <div className="mt-3 flex flex-col gap-3 md:mt-7 md:flex-row md:gap-6">
-        <div className="flex shrink-0 items-end gap-3 md:block">
-          <div className="grid h-[84px] w-[66px] shrink-0 place-items-center rounded-md md:h-[132px] md:w-[104px] border border-[#e7dece] bg-[#f1eadd]">
-            <img src={`${process.env.PUBLIC_URL}/logo.png`} alt="" className="h-11 w-auto opacity-90 md:h-20" draggable={false} />
+      <div className="mt-3 flex gap-4 md:mt-7 md:gap-6">
+        <div className="shrink-0">
+          <div className="grid h-[100px] w-[80px] place-items-center rounded-md md:h-[132px] md:w-[104px] border border-[#e7dece] bg-[#f1eadd]">
+            <img src={`${process.env.PUBLIC_URL}/logo.png`} alt="" className="h-14 w-auto opacity-90 md:h-20" draggable={false} />
           </div>
           {/* the holder's signature: the name in handwriting */}
-          <div className="min-w-0 flex-1 md:flex-none"><div className="mt-2 h-8 w-full overflow-hidden md:w-[104px] border-b border-[#d8cdb9] text-center font-['Caveat'] text-[22px] leading-8 text-[#16181b]" data-testid="passport-signature">
+          <div><div className="mt-2 h-8 w-[80px] overflow-hidden md:w-[104px] border-b border-[#d8cdb9] text-center font-['Caveat'] text-[22px] leading-8 text-[#16181b]" data-testid="passport-signature">
             {name.trim().split(/\s+/)[0] || ""}
           </div>
           <p className="mt-1 text-center text-[8.5px] uppercase tracking-[.16em] text-[#5f656b]">Signature</p></div>
@@ -64,7 +64,7 @@ function PhotoPage({ name }) {
           <Field label="Name">
             <span data-testid="passport-name" className={`block truncate ${name.trim() ? "" : "text-[#b5ada0]"}`}>{name.trim() || "Your name"}</span>
           </Field>
-          <Field label="Date of issue" className="max-md:hidden">{issued}</Field>
+          <Field label="Date of issue">{issued}</Field>
           <Field label="Place of issue" className="max-md:hidden">getPackd</Field>
           <Field label="Valid for" className="max-md:hidden">Every group trip</Field>
         </dl>
@@ -78,9 +78,9 @@ function PhotoPage({ name }) {
 }
 
 const STAMPS = [
-  { destination: "Ladakh", rim: "ARRIVED", sub: "GROUP TRIP", className: "left-0 top-[2%] h-[76px] w-[76px] text-[#0c393f]/75 md:left-[4%] md:top-[10%] md:h-36 md:w-36", tilt: 6 },
-  { destination: "Kerala", rim: "ARRIVED", sub: "GROUP TRIP", className: "right-0 top-[34%] h-[70px] w-[70px] text-[#c9302a]/70 md:right-[6%] md:top-[24%] md:h-32 md:w-32", tilt: 22 },
-  { destination: "Bali", rim: "ARRIVED", sub: "GROUP TRIP", className: "left-[6%] top-[64%] h-[66px] w-[66px] text-[#16181b]/60 md:left-[22%] md:top-auto md:bottom-[16%] md:h-[124px] md:w-[124px]", tilt: -14 },
+  { destination: "Ladakh", rim: "ARRIVED", sub: "GROUP TRIP", className: "left-0 top-[6px] h-20 w-20 text-[#0c393f]/75 md:left-[4%] md:top-[10%] md:h-36 md:w-36", tilt: 6 },
+  { destination: "Kerala", rim: "ARRIVED", sub: "GROUP TRIP", className: "right-0 top-0 h-[76px] w-[76px] text-[#c9302a]/70 md:right-[6%] md:top-[24%] md:h-32 md:w-32", tilt: 22 },
+  { destination: "Bali", rim: "ARRIVED", sub: "GROUP TRIP", className: "left-[36%] top-[16px] h-[72px] w-[72px] text-[#16181b]/60 md:left-[22%] md:top-auto md:bottom-[16%] md:h-[124px] md:w-[124px]", tilt: -14 },
 ];
 
 /** Logging in: the stamps page, the stamps landing one after another. */
@@ -95,33 +95,38 @@ function StampsPage() {
       <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[.12em] text-[#5f656b] md:tracking-[.2em]">
         <span>Visas &amp; entries</span><span>07</span>
       </div>
-      <div className="relative mt-2 min-h-[200px] flex-1 md:mt-0 md:min-h-[300px]">
+      <div className="relative mt-2 min-h-[100px] flex-1 md:mt-0 md:min-h-[300px]">
         {STAMPS.slice(0, shown).map(({ tilt, className, ...s }) => (
           <div key={s.destination} className={`absolute ${className}`} style={{ rotate: `${tilt}deg` }}>
             <PassportStamp {...s} className="h-full w-full" />
           </div>
         ))}
       </div>
-      <p className="font-['Caveat'] text-[17px] leading-tight text-[#16181b]/80 md:text-[24px]">Your shortlist is right where you left it.</p>
+      <p className="mt-2 font-['Caveat'] text-[19px] leading-tight md:mt-0 text-[#16181b]/80 md:text-[24px]">Your shortlist is right where you left it.</p>
     </div>
   );
 }
 
-/** Phones: the closed passport, lying over the right-hand page. A tap swings it open from the fold to the left. */
-function Cover({ open, onOpened, onOpen }) {
+/**
+ * Phones: the closed passport's cover. It lies over the lower page of the upright passport, which is turned a quarter
+ * so it reads as a closed booklet; its foil is turned back the other way, so it stands upright. A tap swings it open
+ * from the fold (rotateX here, a sideways swing once turned).
+ */
+function Cover({ phase, size: [w, h], onOpen }) {
   return (
-    <motion.button type="button" onClick={onOpen} aria-label="Open the passport" data-testid="passport-cover"
-      initial={false} animate={{ rotateY: open ? -90 : 0 }} transition={{ duration: 0.55, ease: [0.42, 0, 1, 1] }}
-      onAnimationComplete={() => open && onOpened()}
-      style={{ transformOrigin: "left center", background: COVER, color: GOLD }}
-      className="absolute inset-y-0 left-1/2 right-0 z-30 flex flex-col items-center justify-center gap-6 rounded-r-[12px] shadow-[inset_10px_0_14px_-10px_rgba(0,0,0,.45)] outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-4 focus-visible:ring-offset-[#f8f4ec]">
-      <span className="text-[12px] font-medium tracking-[.38em]">PASSPORT</span>
-      <span className="grid h-20 w-20 place-items-center rounded-full border-[1.5px] border-current shadow-[0_0_0_5px_#0c393f,0_0_0_6px_currentColor]">
-        <Plane size={32} strokeWidth={1.2} className="-rotate-45" />
-      </span>
-      <span className="text-center">
-        <span className="block font-['Fraunces',Georgia,serif] text-[20px] leading-none">getPackd</span>
-        <span className="mt-1.5 block text-[9px] tracking-[.3em] opacity-80">GROUP TRIPS</span>
+    <motion.button type="button" onClick={onOpen} disabled={phase !== "closed"} aria-label="Open the passport" data-testid="passport-cover"
+      initial={false} animate={{ rotateX: phase === "closed" ? 0 : 90 }} transition={{ duration: 0.55, ease: [0.42, 0, 1, 1] }}
+      style={{ transformOrigin: "center top", background: COVER, color: GOLD }}
+      className="absolute -bottom-2 -left-2 -right-2 top-1/2 z-30 rounded-b-[12px] shadow-[inset_0_10px_14px_-10px_rgba(0,0,0,.45)] outline-none focus-visible:ring-2 focus-visible:ring-coral focus-visible:ring-offset-4 focus-visible:ring-offset-[#f8f4ec]">
+      <span className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 rotate-90 flex-col items-center justify-center gap-6" style={{ width: h / 2, height: w }}>
+        <span className="text-[13px] font-medium tracking-[.4em]">PASSPORT</span>
+        <span className="grid h-24 w-24 place-items-center rounded-full border-[1.5px] border-current shadow-[0_0_0_5px_#0c393f,0_0_0_6px_currentColor]">
+          <Plane size={38} strokeWidth={1.2} className="-rotate-45" />
+        </span>
+        <span className="text-center">
+          <span className="block font-['Fraunces',Georgia,serif] text-[23px] leading-none">getPackd</span>
+          <span className="mt-2 block text-[10px] tracking-[.3em] opacity-80">GROUP TRIPS</span>
+        </span>
       </span>
     </motion.button>
   );
@@ -129,6 +134,20 @@ function Cover({ open, onOpened, onOpen }) {
 
 const inputCls = "mt-0.5 w-full border-b border-[#d8cdb9] bg-transparent py-1.5 text-[16px] tracking-normal md:mt-1 md:py-2 text-[#16181b] outline-none transition-colors placeholder:text-[#b5ada0] focus:border-coral";
 const labelCls = "block text-[12px] font-medium uppercase tracking-[.1em] text-[#5f656b] md:tracking-[.14em]";
+
+/**
+ * Where the upright passport (w × h, turned about its middle) sits at each step on a phone. Closed: turned a quarter
+ * to lie on its side, the upper page folded away (clipped), the cover's half in the middle at full size, the space
+ * below it closed up. Open: both pages across the screen, shrunk to fit. Turning: upright, at full size.
+ */
+const UPRIGHT = { rotate: 0, scale: 1, x: 0, y: 0, marginBottom: 0, clipPath: "inset(-60px -60px -60px -60px)", opacity: 1 };
+function turn(phase, size) {
+  if (phase === "turning" || phase === "done") return UPRIGHT; // spelled out to the end: a value left out would go back to where it began
+  if (!size) return { rotate: -90, opacity: 0 };
+  const [w, h] = size;
+  if (phase === "closed") return { rotate: -90, scale: 1, x: -h / 4, y: -(h - w) / 2, marginBottom: -(h - w), clipPath: "inset(50% -60px -60px -60px)", opacity: 1 };
+  if (phase === "open") { const k = w / h; return { rotate: -90, scale: k, x: 0, y: -(h - w * k) / 2, marginBottom: -(h - w * k), clipPath: "inset(-60px -60px -60px -60px)", opacity: 1 }; }
+}
 
 export default function Login({ mode = "login" }) {
   usePageTitle(mode === "signup" ? "Sign up" : "Log in");
@@ -147,9 +166,12 @@ export default function Login({ mode = "login" }) {
   // the left page swings open from the spine on wide screens; a phone shows one page, already open
   const wide = useMemo(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches, []);
 
-  // phones land on the closed passport; it stays open when you switch between logging in and signing up
-  const [open, setOpen] = useState(wide || !!state?.opened);
-  const [coverGone, setCoverGone] = useState(open);
+  // phones land on the closed passport: closed → (tap) open, lying sideways → turning upright → done, when its pages
+  // fill in. It stays open when you switch between logging in and signing up.
+  const [phase, setPhase] = useState(wide || state?.opened ? "done" : "closed");
+  const book = useRef(null);
+  const [size, setSize] = useState(null); // the upright passport's own width and height, to turn it sideways from
+  useLayoutEffect(() => { if (phase !== "done") setSize([book.current.offsetWidth, book.current.offsetHeight]); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => setError(""), [mode]);
   if (user && !done) return <Navigate to={from} replace />;
@@ -184,27 +206,28 @@ export default function Login({ mode = "login" }) {
             <p className="mt-1.5 text-[15px] text-[#5b6066]">{signup ? "Keep your shortlist on every device." : "Log in to see your shortlist on any device."}</p>
           </div>
           {/* the passport: a teal cover round two paper pages */}
-          {/* phones: closed, only the right-hand page shows, a little larger; opening, the cover swings left from the fold
-              while the booklet shrinks to fit both pages across the screen */}
-          <motion.div initial={false} transition={{ duration: 0.85, ease: [0.45, 0, 0.2, 1] }}
-            animate={wide ? undefined : open
-              ? { x: "0%", scale: 1, clipPath: "inset(-60px -60px -60px -20%)", marginBottom: 0 }
-              : { x: "-31.25%", scale: 1.25, clipPath: "inset(-60px -60px -60px 50%)", marginBottom: 96 }}
-            className="relative rounded-[12px] pb-2 pl-2 pr-2 pt-1 shadow-[0_24px_60px_-28px_rgba(12,57,63,.55),0_2px_6px_rgba(22,24,27,.08)] md:rounded-[26px] md:p-3" style={{ background: COVER, perspective: 1800, originY: 0 }} data-testid="passport">
-            {!coverGone && <Cover open={open} onOpen={() => setOpen(true)} onOpened={() => setCoverGone(true)} />}
-            <div inert={open ? undefined : "true"} className="relative grid grid-cols-2 overflow-hidden rounded-[9px] shadow-[-1px_1px_0_#e2d7c1,1px_1px_0_#e2d7c1,-2px_2px_0_#fffdf9,2px_2px_0_#fffdf9,-3px_3px_0_#e2d7c1,3px_3px_0_#e2d7c1] md:rounded-[18px] md:shadow-none" style={{ backgroundColor: "#fffdf9", backgroundImage: GUILLOCHE }}>
+          {/* phones: the upright passport (two pages, one above the other) is first turned a quarter, so it lies on its
+              side: closed, just the cover shows; open, both pages lie across the screen with the fold between them; then
+              it turns upright and its pages fill in */}
+          <motion.div ref={book} initial={false} animate={wide ? undefined : turn(phase, size)}
+            transition={phase === "closed" ? { duration: 0 } : phase === "turning" ? { duration: 0.7, ease: [0.65, 0, 0.35, 1] } : { duration: 0.8, ease: [0.45, 0, 0.2, 1] }}
+            onAnimationComplete={() => { if (phase === "open") setTimeout(() => setPhase("turning"), 150); else if (phase === "turning") setPhase("done"); }}
+            className="relative rounded-[12px] pb-2 pl-2 pr-2 pt-1 shadow-[0_24px_60px_-28px_rgba(12,57,63,.55),0_2px_6px_rgba(22,24,27,.08)] md:rounded-[26px] md:p-3" style={{ background: COVER, perspective: 1800 }} data-testid="passport">
+            <div className="relative grid grid-cols-1 grid-rows-[1fr_1fr] rounded-[9px] shadow-[1px_1px_0_#e2d7c1,2px_2px_0_#fffdf9,3px_3px_0_#e2d7c1] md:grid-cols-2 md:grid-rows-none md:overflow-hidden md:rounded-[18px] md:shadow-none" style={{ backgroundColor: "#fffdf9", backgroundImage: GUILLOCHE, perspective: wide ? undefined : 1400 }}>
+              {!wide && phase !== "done" && size && <Cover phase={phase} size={size} onOpen={() => setPhase("open")} />}
               <motion.section
-                initial={wide ? { rotateY: 75, opacity: 0.4 } : false} animate={{ rotateY: 0, opacity: open ? 1 : 0 }}
-                transition={{ duration: wide ? 0.9 : 0.35, delay: wide ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: "right center" }}
-                className="min-w-0 px-3.5 pb-3 pt-3.5 md:min-h-[520px] md:p-9" data-testid={signup ? "passport-photo-page" : "passport-stamps-page"}>
+                initial={wide ? { rotateY: 75, opacity: 0.4 } : false} animate={{ rotateY: 0, opacity: phase === "done" ? 1 : 0 }} inert={phase === "done" ? undefined : "true"}
+                transition={{ duration: wide ? 0.9 : 0.35, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: "right center" }}
+                className="flex min-w-0 flex-col px-5 pb-5 pt-4 md:block md:min-h-[520px] md:p-9" data-testid={signup ? "passport-photo-page" : "passport-stamps-page"}>
                 <AnimatePresence mode="wait">
-                  <motion.div key={mode} className="h-full" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.25 }}>
-                    {signup ? <PhotoPage name={name} /> : open && <StampsPage />}
+                  <motion.div key={mode} className="h-full max-md:flex-1" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.25 }}>
+                    {signup ? <PhotoPage name={name} /> : phase === "done" && <StampsPage />}
                   </motion.div>
                 </AnimatePresence>
               </motion.section>
 
-              <section className="relative flex min-w-0 flex-col px-3.5 pb-3.5 pt-3.5 md:p-9">
+              <motion.section initial={false} animate={{ opacity: phase === "done" ? 1 : 0 }} transition={{ duration: 0.35 }} inert={phase === "done" ? undefined : "true"}
+                className="relative flex min-w-0 flex-col px-5 pb-5 pt-5 md:p-9">
                 <p className="text-[12px] font-medium uppercase tracking-[.14em] text-[#5f656b] max-md:hidden">{signup ? "Sign up" : "Log in"} · optional</p>
                 <h1 className="mt-3 text-[clamp(1.65rem,3.4vw,2.7rem)] font-light leading-[1.05] tracking-[-.015em] text-[#16181b] max-md:hidden">
                   {signup ? "Get your passport." : "Welcome back."}
@@ -232,12 +255,12 @@ export default function Login({ mode = "login" }) {
                   </label>
                   {error && <p role="alert" data-testid="auth-error" className="text-[14px] text-[#c9302a]">{error}</p>}
                   <button type="submit" disabled={busy} data-testid="auth-submit"
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-coral px-3 py-2.5 text-[14px] font-semibold text-white md:px-6 md:py-3.5 md:text-[15px] transition-opacity hover:opacity-90 disabled:opacity-60">
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl bg-coral px-6 py-3 text-[15px] font-semibold text-white md:py-3.5 transition-opacity hover:opacity-90 disabled:opacity-60">
                     {busy ? "Stamping…" : signup ? "Issue my passport" : "Log in"} {!busy && <ArrowRight size={16} />}
                   </button>
                 </form>
 
-                <p className="mt-3 text-[13px] leading-snug text-[#5b6066] md:mt-6 md:text-[14px]">
+                <p className="mt-4 text-[14px] text-[#5b6066] md:mt-6">
                   {signup ? "Already have one? " : "New here? "}
                   <Link to={signup ? "/login" : "/signup"} state={{ from, opened: true }} replace data-testid="auth-switch" className="font-medium text-coral underline-offset-2 hover:underline">
                     {signup ? "Log in" : "Get a passport"}
@@ -256,15 +279,16 @@ export default function Login({ mode = "login" }) {
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </section>
+              </motion.section>
 
-              {/* the spine, and on phones the thread it's sewn with */}
-              <span className="pointer-events-none absolute inset-y-3 left-1/2 border-l-[1.5px] border-dashed border-[#0c393f]/25 md:hidden" aria-hidden />
-              <span className="pointer-events-none absolute inset-y-0 left-1/2 w-8 -translate-x-1/2 md:w-12 bg-[linear-gradient(90deg,transparent,rgba(12,57,63,.09)_45%,rgba(12,57,63,.16)_50%,rgba(12,57,63,.09)_55%,transparent)]" aria-hidden />
+              {/* the spine: across the middle on phones, with the thread it's sewn with; down the middle on wide screens */}
+              <span className="pointer-events-none absolute inset-x-0 top-1/2 h-10 -translate-y-1/2 bg-[linear-gradient(180deg,transparent,rgba(12,57,63,.09)_45%,rgba(12,57,63,.16)_50%,rgba(12,57,63,.09)_55%,transparent)] md:hidden" aria-hidden />
+              <span className="pointer-events-none absolute inset-x-3 top-1/2 border-t-[1.5px] border-dashed border-[#0c393f]/25 md:hidden" aria-hidden />
+              <span className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-12 -translate-x-1/2 md:block bg-[linear-gradient(90deg,transparent,rgba(12,57,63,.09)_45%,rgba(12,57,63,.16)_50%,rgba(12,57,63,.09)_55%,transparent)]" aria-hidden />
             </div>
           </motion.div>
 
-          {!open && <p className="mt-4 text-center text-[13px] text-[#5f656b] md:hidden">Tap the passport to open it</p>}
+          {phase === "closed" && <p className="mt-4 text-center text-[13px] text-[#5f656b] md:hidden">Tap the passport to open it</p>}
           <p className="mt-7 text-center text-[14px] text-[#5b6066]">
             No account needed to search, save or book.{" "}
             <Link to={from} data-testid="auth-skip" className="font-medium text-[#16181b] underline-offset-2 hover:underline">Skip for now</Link>
