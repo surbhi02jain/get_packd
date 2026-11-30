@@ -191,14 +191,14 @@ export function LeavingSoon({ className = "" }) {
   );
 }
 
-/** The home page below the sketchbook. */
+/** The home page below the places. */
 export default function Journal({ styles }) {
   return (
-    // on a phone the trips come first, as on Airbnb: a row of the next departures to swipe through, then the styles.
+    // the trips come first, as on Airbnb: the next departures (a row to swipe through on a phone), then the styles.
     // (Both sections are w-full: in a flex column, mx-auto alone shrinks an item to its content, and the swipe row is wide.)
     <div id="home-below" className="relative z-10 flex flex-col" data-testid="journal">
+      <LeavingSoon className="max-sm:pb-0 max-sm:pt-10" />
       <Styles styles={styles} />
-      <LeavingSoon className="max-sm:order-first max-sm:pb-0 max-sm:pt-10" />
     </div>
   );
 }

@@ -20,14 +20,13 @@ const links = [
 ];
 
 // One nav on every page, so nothing moves as you go: the logo, the links beside it, and currency and the shortlist on
-// the right. On a wide home page (`overlay`) it lies see-through over the sketchbook, with no bar or bottom line.
+// the right.
 // `children` go in the middle of the bar (the Explore page puts its search there), and push the links to wider
 // screens. Wherever the links don't fit, a menu button on the right holds them. An account is optional: "log in" sits
 // at the end (in the menu on phones), and once logged in your initial opens a small account menu.
 // The search is always in reach: on phones a small pill under the bar on every page, opening the whole search; on
-// wide screens the compact search in the middle. A wide home page (`overlay`) has the big search (#hero-search)
-// until it scrolls away; then the bar pins to the top, solid, with the compact search in it, as on Airbnb.
-export default function Navbar({ overlay, children }) {
+// wide screens the compact search in the middle.
+export default function Navbar({ children }) {
   const { hearts, currency, setCurrency, user, checking, signOut } = useApp();
   const [open, setOpen] = useState(null); // "menu" (the links, where they don't fit) or "account"
   const menu = open === "menu";
@@ -38,16 +37,7 @@ export default function Navbar({ overlay, children }) {
   const onAuthPage = /^\/(login|signup)/.test(pathname);
   // on a phone the bottom tabs (MobileTabBar) hold Explore, the shortlist and log in, so the top bar leaves them out
   const phoneTabs = hasTabs(pathname) ? "max-md:hidden" : "";
-  const [stuck, setStuck] = useState(false); // home page: the big search has scrolled up out of view
-  useEffect(() => {
-    const hero = overlay && document.getElementById("hero-search");
-    if (!hero) return undefined;
-    const watch = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < 0));
-    watch.observe(hero);
-    return () => watch.disconnect();
-  }, [overlay]);
-  const see = overlay && !stuck; // see-through over the sketchbook
-  const ownSearch = !children && !see && !NO_SEARCH.test(pathname);
+  const ownSearch = !children && !NO_SEARCH.test(pathname);
   const middle = children || (ownSearch && <SearchBar variant="pill" className="hidden w-full max-w-[600px] md:flex" />);
   // the links show from tablet width, or from wide screens when the search sits in the middle
   const wide = middle ? "xl" : "md";
@@ -72,7 +62,7 @@ export default function Navbar({ overlay, children }) {
 
   return (
     <header ref={box} data-testid="navbar"
-      className={`sticky inset-x-0 top-0 z-40 border-b bg-background/85 text-foreground backdrop-blur-xl max-md:border-b-0 ${see ? "md:absolute md:border-transparent md:bg-transparent md:backdrop-blur-none" : overlay ? "md:fixed" : ""}`}>
+      className="sticky inset-x-0 top-0 z-40 border-b bg-background/85 text-foreground backdrop-blur-xl max-md:border-b-0">
       <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-6 px-4 sm:px-8">
         <Link to="/" data-testid="nav-logo" className="shrink-0">
           <Logo />
