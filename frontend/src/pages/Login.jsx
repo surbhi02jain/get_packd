@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Plane } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { PassportStamp } from "@/components/Stamp";
 import { useApp } from "@/context/AppState";
@@ -13,6 +13,7 @@ import { usePageTitle } from "@/lib/pageTitle";
 // machine-readable lines at the bottom); logging in opens on the stamps page. Either way a stamp thumps down at the end.
 
 const COVER = "#0c393f"; // the dark teal of the logo's outlines
+const GOLD = "#d9b86c"; // the cover's foil
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const today = new Date();
 const issued = `${String(today.getDate()).padStart(2, "0")} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
@@ -83,12 +84,12 @@ const STAMPS = [
 ];
 
 /** Logging in: the stamps page, the stamps landing one after another. */
-function StampsPage() {
+function StampsPage({ wait = 0 }) {
   const [shown, setShown] = useState(0);
   useEffect(() => {
-    const ts = STAMPS.map((_, i) => setTimeout(() => setShown(i + 1), 350 + i * 420));
+    const ts = STAMPS.map((_, i) => setTimeout(() => setShown(i + 1), wait + 350 + i * 420));
     return () => ts.forEach(clearTimeout);
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the wait as the page opens; the stamps land once
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[.2em] text-[#5f656b]">
@@ -103,6 +104,25 @@ function StampsPage() {
       </div>
       <p className="font-['Caveat'] text-[20px] leading-tight text-[#16181b]/80 md:text-[24px]">Your shortlist is right where you left it.</p>
     </div>
+  );
+}
+
+/** Phones: the closed cover, lying over the passport, swings up and away as the page opens. */
+function Cover({ onOpen }) {
+  return (
+    <motion.div initial={{ rotateX: 0 }} animate={{ rotateX: 180 }} transition={{ duration: 0.9, delay: 0.35, ease: [0.65, 0, 0.35, 1] }}
+      onAnimationComplete={onOpen} style={{ transformOrigin: "center top", backfaceVisibility: "hidden", background: COVER, color: GOLD }}
+      className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 rounded-[26px] shadow-[inset_0_0_0_6px_rgba(217,184,108,.18)]"
+      aria-hidden data-testid="passport-cover">
+      <p className="text-[15px] font-medium tracking-[.42em]">PASSPORT</p>
+      <span className="grid h-28 w-28 place-items-center rounded-full border-[1.5px] border-current shadow-[0_0_0_5px_rgba(12,57,63,1),0_0_0_6px_currentColor]">
+        <Plane size={44} strokeWidth={1.2} className="-rotate-45" />
+      </span>
+      <div className="text-center">
+        <p className="font-['Fraunces',Georgia,serif] text-[26px] leading-none">getPackd</p>
+        <p className="mt-2 text-[12px] tracking-[.32em] opacity-80">GROUP TRIPS</p>
+      </div>
+    </motion.div>
   );
 }
 
@@ -126,6 +146,9 @@ export default function Login({ mode = "login" }) {
   // the left page swings open from the spine on wide screens; on phones the passport is held upright, the stamps page
   // above the fold, and it swings open from the fold
   const wide = useMemo(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches, []);
+
+  // the cover opens once, as you arrive; not again when you switch between logging in and signing up
+  const [closed, setClosed] = useState(!wide && !state?.switched);
 
   useEffect(() => setError(""), [mode]);
   if (user && !done) return <Navigate to={from} replace />;
@@ -156,14 +179,15 @@ export default function Login({ mode = "login" }) {
         <main id="main" className="relative mx-auto max-w-[1040px] px-4 pb-20 pt-8 sm:px-8 sm:pt-12">
           {/* the passport: a teal cover round two paper pages */}
           <div className="relative rounded-[26px] p-2.5 shadow-[0_24px_60px_-28px_rgba(12,57,63,.55),0_2px_6px_rgba(22,24,27,.08)] sm:p-3" style={{ background: COVER, perspective: 1800 }} data-testid="passport">
+            {closed && <Cover onOpen={() => setClosed(false)} />}
             <div className="relative grid grid-cols-1 overflow-hidden rounded-[18px] md:grid-cols-2" style={{ backgroundColor: "#fffdf9", backgroundImage: GUILLOCHE }}>
               <motion.section
                 initial={wide ? { rotateY: 75, opacity: 0.4 } : { rotateX: -75, opacity: 0.4 }} animate={wide ? { rotateY: 0, opacity: 1 } : { rotateX: 0, opacity: 1 }}
-                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: wide ? "right center" : "center bottom" }}
+                transition={{ duration: 0.9, delay: closed ? 0.7 : 0, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: wide ? "right center" : "center bottom" }}
                 className="p-5 pb-6 sm:p-9 md:min-h-[520px]" data-testid={signup ? "passport-photo-page" : "passport-stamps-page"}>
                 <AnimatePresence mode="wait">
                   <motion.div key={mode} className="h-full" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.25 }}>
-                    {signup ? <PhotoPage name={name} /> : <StampsPage />}
+                    {signup ? <PhotoPage name={name} /> : <StampsPage wait={closed ? 1100 : 0} />}
                   </motion.div>
                 </AnimatePresence>
               </motion.section>
@@ -205,7 +229,7 @@ export default function Login({ mode = "login" }) {
 
                 <p className="mt-6 text-[14px] text-[#5b6066]">
                   {signup ? "Already have one? " : "New here? "}
-                  <Link to={signup ? "/login" : "/signup"} state={{ from }} replace data-testid="auth-switch" className="font-medium text-coral underline-offset-2 hover:underline">
+                  <Link to={signup ? "/login" : "/signup"} state={{ from, switched: true }} replace data-testid="auth-switch" className="font-medium text-coral underline-offset-2 hover:underline">
                     {signup ? "Log in" : "Get a passport"}
                   </Link>
                 </p>
