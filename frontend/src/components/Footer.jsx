@@ -34,7 +34,7 @@ export default function Footer() {
   const { currency, setCurrency } = useApp();
   return (
     // room at the end on phones, so the tab bar (MobileTabBar) never covers the last line
-    <footer className="mt-16 border-t border-[#e7dece] bg-[#f1eadd] text-[14px] leading-[18px] text-[#16181b] max-md:pb-16" data-testid="site-footer">
+    <footer className="mt-10 md:mt-16 border-t border-[#e7dece] bg-[#f1eadd] text-[14px] leading-[18px] text-[#16181b] max-md:pb-16" data-testid="site-footer">
       <div className="mx-auto max-w-[1280px] px-6 sm:px-10">
         <div className="grid divide-y divide-[#e7dece] py-8 md:grid-cols-3 md:gap-6 md:divide-y-0 md:py-12">
           {COLUMNS.map(([heading, links]) => (

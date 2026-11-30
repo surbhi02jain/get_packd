@@ -51,18 +51,22 @@ export function SplitHeading({ text, className = "", as = "h2" }) {
 }
 
 /** Link circled by two hand-drawn ovals that draw themselves in. */
+// The link watches the scroll and the ovals follow through variants: Safari never reports an element inside an SVG as
+// scrolled into view, so ovals with their own whileInView never drew on iPhones (as with the airmail stamps' labels).
+const MotionLink = motion.create(Link);
+const oval = (delay) => ({ hidden: { pathLength: 0 }, shown: { pathLength: 1, transition: { duration: 1.3, delay, ease: "easeInOut" } } });
 export function EllipseLink({ to, children, testId, className = "" }) {
-  const draw = (delay) => ({ initial: { pathLength: 0 }, whileInView: { pathLength: 1 }, viewport: { once: true }, transition: { duration: 1.3, delay, ease: "easeInOut" } });
   return (
-    <Link to={to} data-testid={testId} className={`group relative inline-flex items-center gap-4 px-11 py-4 text-sm font-semibold ${className}`}>
+    <MotionLink to={to} data-testid={testId} initial="hidden" whileInView="shown" viewport={{ once: true }}
+      className={`group relative inline-flex items-center gap-4 px-11 py-4 text-sm font-semibold ${className}`}>
       <svg aria-hidden viewBox="0 0 260 64" preserveAspectRatio="none" fill="none" stroke="currentColor" strokeWidth="1.2"
         className="absolute inset-0 h-full w-full overflow-visible transition-transform duration-500 group-hover:rotate-2 group-hover:scale-105">
-        <motion.ellipse cx="130" cy="32" rx="127" ry="27" transform="rotate(-2 130 32)" vectorEffect="non-scaling-stroke" {...draw(0.1)} />
-        <motion.ellipse cx="130" cy="32" rx="129" ry="23" transform="rotate(2.5 130 32)" vectorEffect="non-scaling-stroke" {...draw(0.35)} />
+        <motion.ellipse cx="130" cy="32" rx="127" ry="27" transform="rotate(-2 130 32)" vectorEffect="non-scaling-stroke" variants={oval(0.1)} />
+        <motion.ellipse cx="130" cy="32" rx="129" ry="23" transform="rotate(2.5 130 32)" vectorEffect="non-scaling-stroke" variants={oval(0.35)} />
       </svg>
       <span className="relative">{children}</span>
       <MoveRight size={30} strokeWidth={1} className="relative transition-transform duration-300 group-hover:translate-x-2" />
-    </Link>
+    </MotionLink>
   );
 }
 

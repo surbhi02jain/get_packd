@@ -20,8 +20,8 @@ const GRAIN = "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/
 const Heading = ({ label, title, ink, children }) => (
   <div className="mx-auto max-w-[760px] text-center">
     <InkLabel>{label}</InkLabel>
-    <InkTitle className="mt-4" ink={ink}>{title}</InkTitle>
-    {children && <Reveal delay={0.1}><p className="mx-auto mt-5 max-w-[540px] text-[15px] leading-relaxed text-[#5b6066]">{children}</p></Reveal>}
+    <InkTitle className="mt-2 sm:mt-4" ink={ink}>{title}</InkTitle>
+    {children && <Reveal delay={0.1}><p className="mx-auto mt-3 max-w-[540px] text-[15px] sm:mt-5 leading-relaxed text-[#5b6066]">{children}</p></Reveal>}
   </div>
 );
 
@@ -123,9 +123,9 @@ export function Styles({ styles }) {
       .map(([k, n]) => ({ id: k, to: `/search?style=${k}`, label: STYLE_NAMES[k], sub: departures(n) })),
   ];
   return (
-    <section className="mx-auto w-full max-w-[1120px] px-4 pt-28 sm:px-8 sm:pt-36" data-testid="journal-styles">
+    <section className="mx-auto w-full max-w-[1120px] px-4 pt-14 sm:px-8 sm:pt-36" data-testid="journal-styles">
       <Heading label="Trip styles" title="What kind of" ink="trip?">Treks, beaches, snow or a festival. Pick a stamp to see every departure of that kind.</Heading>
-      <div className="mx-auto mt-16 flex max-w-[1060px] flex-wrap items-start justify-center gap-x-3 gap-y-10 sm:gap-x-6 sm:gap-y-12">
+      <div className="mx-auto mt-8 flex max-w-[1060px] flex-wrap items-start justify-center gap-x-3 gap-y-1 sm:mt-16 sm:gap-x-6 sm:gap-y-12">
         {stamps.map(({ id, ...s }, i) => <AirmailStamp key={id} {...s} photo={photo(id)} i={i} testId={`stamp-${id}`} />)}
       </div>
     </section>
@@ -183,10 +183,10 @@ export function LeavingSoon({ className = "" }) {
   return (
     <section className={`mx-auto w-full max-w-[1200px] px-4 pb-10 pt-28 sm:px-8 sm:pb-14 sm:pt-36 ${className}`} data-testid="journal-tickets">
       <Heading label="Leaving soon" title="The next" ink="departures.">The soonest trips from every operator. Some only have a couple of seats left.</Heading>
-      <div className="-mx-4 mt-14 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 pt-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-7 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+      <div className="-mx-4 mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6 pt-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-7 sm:mt-14 sm:overflow-visible sm:px-0 lg:grid-cols-3">
         {list.map((c, i) => <Ticket key={c.dep_id} c={c} i={i} />)}
       </div>
-      <div className="mt-8 flex justify-center"><EllipseLink to="/search?sort=soonest" testId="tickets-see-all" className="text-coral">See every departure</EllipseLink></div>
+      <div className="mt-3 flex justify-center sm:mt-8"><EllipseLink to="/search?sort=soonest" testId="tickets-see-all" className="text-coral">See every departure</EllipseLink></div>
     </section>
   );
 }
@@ -198,7 +198,7 @@ export default function Journal({ styles }) {
     // (Both sections are w-full: in a flex column, mx-auto alone shrinks an item to its content, and the swipe row is wide.)
     <div id="home-below" className="relative z-10 flex flex-col" data-testid="journal">
       <Styles styles={styles} />
-      <LeavingSoon className="max-sm:order-first max-sm:pb-0 max-sm:pt-16" />
+      <LeavingSoon className="max-sm:order-first max-sm:pb-0 max-sm:pt-10" />
     </div>
   );
 }
