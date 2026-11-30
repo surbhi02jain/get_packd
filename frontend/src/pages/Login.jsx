@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
-import { ArrowRight, Eye, EyeOff, Plane } from "lucide-react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import { PassportStamp } from "@/components/Stamp";
 import { useApp } from "@/context/AppState";
@@ -13,7 +13,6 @@ import { usePageTitle } from "@/lib/pageTitle";
 // machine-readable lines at the bottom); logging in opens on the stamps page. Either way a stamp thumps down at the end.
 
 const COVER = "#0c393f"; // the dark teal of the logo's outlines
-const GOLD = "#d9b86c"; // the cover's foil
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 const today = new Date();
 const issued = `${String(today.getDate()).padStart(2, "0")} ${MONTHS[today.getMonth()]} ${today.getFullYear()}`;
@@ -51,25 +50,25 @@ function PhotoPage({ name }) {
       </div>
       <div className="mt-5 flex gap-5 sm:gap-6 md:mt-7">
         <div className="shrink-0">
-          <div className="grid h-[132px] w-[104px] place-items-center rounded-md border border-[#e7dece] bg-[#f1eadd]">
-            <img src={`${process.env.PUBLIC_URL}/logo.png`} alt="" className="h-20 w-auto opacity-90" draggable={false} />
+          <div className="grid h-[100px] w-[80px] place-items-center md:h-[132px] md:w-[104px] rounded-md border border-[#e7dece] bg-[#f1eadd]">
+            <img src={`${process.env.PUBLIC_URL}/logo.png`} alt="" className="h-14 w-auto opacity-90 md:h-20" draggable={false} />
           </div>
           {/* the holder's signature: the name in handwriting */}
-          <div className="mt-2 h-8 w-[104px] overflow-hidden border-b border-[#d8cdb9] text-center font-['Caveat'] text-[22px] leading-8 text-[#16181b]" data-testid="passport-signature">
+          <div className="mt-2 h-8 w-[80px] overflow-hidden md:w-[104px] border-b border-[#d8cdb9] text-center font-['Caveat'] text-[22px] leading-8 text-[#16181b]" data-testid="passport-signature">
             {name.trim().split(/\s+/)[0] || ""}
           </div>
           <p className="mt-1 text-center text-[8.5px] uppercase tracking-[.16em] text-[#5f656b]">Signature</p>
         </div>
-        <dl className="grid min-w-0 flex-1 content-start gap-3.5">
+        <dl className="grid min-w-0 flex-1 content-start gap-2.5 md:gap-3.5">
           <Field label="Name">
             <span data-testid="passport-name" className={`block truncate ${name.trim() ? "" : "text-[#b5ada0]"}`}>{name.trim() || "Your name"}</span>
           </Field>
           <Field label="Date of issue">{issued}</Field>
-          <Field label="Place of issue">getPackd</Field>
-          <Field label="Valid for">Every group trip</Field>
+          <Field label="Place of issue" className="max-md:hidden">getPackd</Field>
+          <Field label="Valid for" className="max-md:hidden">Every group trip</Field>
         </dl>
       </div>
-      <div className="mt-auto pt-5 font-['Jost'] md:pt-8 text-[9px] font-medium leading-[1.7] tracking-[.18em] text-[#16181b]/75 sm:text-[10.5px]" data-testid="passport-mrz" aria-hidden>
+      <div className="mt-auto pt-8 font-['Jost'] text-[9px] max-md:hidden font-medium leading-[1.7] tracking-[.18em] text-[#16181b]/75 sm:text-[10.5px]" data-testid="passport-mrz" aria-hidden>
         <p className="overflow-hidden whitespace-nowrap">{l1}</p>
         <p className="overflow-hidden whitespace-nowrap">{l2}</p>
       </div>
@@ -78,51 +77,32 @@ function PhotoPage({ name }) {
 }
 
 const STAMPS = [
-  { destination: "Ladakh", rim: "ARRIVED", sub: "GROUP TRIP", className: "left-0 top-[8%] h-[104px] w-[104px] text-[#0c393f]/75 md:left-[4%] md:top-[10%] md:h-36 md:w-36", tilt: 6 },
-  { destination: "Kerala", rim: "ARRIVED", sub: "GROUP TRIP", className: "right-0 top-[4%] h-24 w-24 text-[#c9302a]/70 md:right-[6%] md:top-[24%] md:h-32 md:w-32", tilt: 22 },
-  { destination: "Bali", rim: "ARRIVED", sub: "GROUP TRIP", className: "left-[34%] top-[16%] h-[92px] w-[92px] text-[#16181b]/60 md:left-[22%] md:top-auto md:bottom-[16%] md:h-[124px] md:w-[124px]", tilt: -14 },
+  { destination: "Ladakh", rim: "ARRIVED", sub: "GROUP TRIP", className: "left-0 top-[6px] h-20 w-20 text-[#0c393f]/75 md:left-[4%] md:top-[10%] md:h-36 md:w-36", tilt: 6 },
+  { destination: "Kerala", rim: "ARRIVED", sub: "GROUP TRIP", className: "right-0 top-0 h-[76px] w-[76px] text-[#c9302a]/70 md:right-[6%] md:top-[24%] md:h-32 md:w-32", tilt: 22 },
+  { destination: "Bali", rim: "ARRIVED", sub: "GROUP TRIP", className: "left-[36%] top-[16px] h-[72px] w-[72px] text-[#16181b]/60 md:left-[22%] md:top-auto md:bottom-[16%] md:h-[124px] md:w-[124px]", tilt: -14 },
 ];
 
 /** Logging in: the stamps page, the stamps landing one after another. */
-function StampsPage({ wait = 0 }) {
+function StampsPage() {
   const [shown, setShown] = useState(0);
   useEffect(() => {
-    const ts = STAMPS.map((_, i) => setTimeout(() => setShown(i + 1), wait + 350 + i * 420));
+    const ts = STAMPS.map((_, i) => setTimeout(() => setShown(i + 1), 350 + i * 420));
     return () => ts.forEach(clearTimeout);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- the wait as the page opens; the stamps land once
+  }, []);
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between text-[10px] font-medium uppercase tracking-[.2em] text-[#5f656b]">
         <span>Visas &amp; entries</span><span>07</span>
       </div>
-      <div className="relative min-h-[136px] flex-1 md:min-h-[300px]">
+      <div className="relative mt-2 min-h-[100px] flex-1 md:mt-0 md:min-h-[300px]">
         {STAMPS.slice(0, shown).map(({ tilt, className, ...s }) => (
           <div key={s.destination} className={`absolute ${className}`} style={{ rotate: `${tilt}deg` }}>
             <PassportStamp {...s} className="h-full w-full" />
           </div>
         ))}
       </div>
-      <p className="font-['Caveat'] text-[20px] leading-tight text-[#16181b]/80 md:text-[24px]">Your shortlist is right where you left it.</p>
+      <p className="font-['Caveat'] text-[24px] leading-tight text-[#16181b]/80 max-md:hidden">Your shortlist is right where you left it.</p>
     </div>
-  );
-}
-
-/** Phones: the closed cover, lying over the passport, swings up and away as the page opens. */
-function Cover({ onOpen }) {
-  return (
-    <motion.div initial={{ rotateX: 0 }} animate={{ rotateX: 180 }} transition={{ duration: 0.9, delay: 0.35, ease: [0.65, 0, 0.35, 1] }}
-      onAnimationComplete={onOpen} style={{ transformOrigin: "center top", backfaceVisibility: "hidden", background: COVER, color: GOLD }}
-      className="pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center gap-6 rounded-[26px] shadow-[inset_0_0_0_6px_rgba(217,184,108,.18)]"
-      aria-hidden data-testid="passport-cover">
-      <p className="text-[15px] font-medium tracking-[.42em]">PASSPORT</p>
-      <span className="grid h-28 w-28 place-items-center rounded-full border-[1.5px] border-current shadow-[0_0_0_5px_rgba(12,57,63,1),0_0_0_6px_currentColor]">
-        <Plane size={44} strokeWidth={1.2} className="-rotate-45" />
-      </span>
-      <div className="text-center">
-        <p className="font-['Fraunces',Georgia,serif] text-[26px] leading-none">getPackd</p>
-        <p className="mt-2 text-[12px] tracking-[.32em] opacity-80">GROUP TRIPS</p>
-      </div>
-    </motion.div>
   );
 }
 
@@ -143,12 +123,8 @@ export default function Login({ mode = "login" }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(null);
-  // the left page swings open from the spine on wide screens; on phones the passport is held upright, the stamps page
-  // above the fold, and it swings open from the fold
+  // the left page swings open from the spine on wide screens; a phone shows one page, already open
   const wide = useMemo(() => typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches, []);
-
-  // the cover opens once, as you arrive; not again when you switch between logging in and signing up
-  const [closed, setClosed] = useState(!wide && !state?.switched);
 
   useEffect(() => setError(""), [mode]);
   if (user && !done) return <Navigate to={from} replace />;
@@ -177,33 +153,35 @@ export default function Login({ mode = "login" }) {
       <div className="relative min-h-screen overflow-x-clip bg-[#f8f4ec]">
         <Navbar />
         <main id="main" className="relative mx-auto max-w-[1040px] px-4 pb-20 pt-8 sm:px-8 sm:pt-12">
+          {/* phones: the title on the paper above the passport, so the passport keeps a passport's shape */}
+          <div className="mb-6 text-center md:hidden">
+            <h1 className="text-[1.65rem] font-light leading-[1.1] tracking-[-.015em] text-[#16181b]">{signup ? "Get your passport." : "Welcome back."}</h1>
+            <p className="mt-1.5 text-[15px] text-[#5b6066]">{signup ? "Keep your shortlist on every device." : "Log in to see your shortlist on any device."}</p>
+          </div>
           {/* the passport: a teal cover round two paper pages */}
-          <div className="relative rounded-[26px] p-2.5 shadow-[0_24px_60px_-28px_rgba(12,57,63,.55),0_2px_6px_rgba(22,24,27,.08)] sm:p-3" style={{ background: COVER, perspective: 1800 }} data-testid="passport">
-            {closed && <Cover onOpen={() => setClosed(false)} />}
-            <div className="relative grid grid-cols-1 overflow-hidden rounded-[18px] md:grid-cols-2" style={{ backgroundColor: "#fffdf9", backgroundImage: GUILLOCHE }}>
+          <div className="relative mx-auto max-w-[340px] rounded-[12px] pb-2 pl-1 pr-2 pt-1 shadow-[0_24px_60px_-28px_rgba(12,57,63,.55),0_2px_6px_rgba(22,24,27,.08)] md:max-w-none md:rounded-[26px] md:p-3" style={{ background: COVER, perspective: 1800 }} data-testid="passport">
+            <div className="relative grid grid-cols-1 overflow-hidden rounded-[9px] shadow-[1px_1px_0_#e2d7c1,2px_2px_0_#fffdf9,3px_3px_0_#e2d7c1,4px_4px_0_#fffdf9] max-md:min-h-[466px] md:grid-cols-2 md:rounded-[18px] md:shadow-none" style={{ backgroundColor: "#fffdf9", backgroundImage: GUILLOCHE }}>
               <motion.section
-                initial={wide ? { rotateY: 75, opacity: 0.4 } : { rotateX: -75, opacity: 0.4 }} animate={wide ? { rotateY: 0, opacity: 1 } : { rotateX: 0, opacity: 1 }}
-                transition={{ duration: 0.9, delay: closed ? 0.7 : 0, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: wide ? "right center" : "center bottom" }}
-                className="p-5 pb-6 sm:p-9 md:min-h-[520px]" data-testid={signup ? "passport-photo-page" : "passport-stamps-page"}>
+                initial={wide ? { rotateY: 75, opacity: 0.4 } : false} animate={{ rotateY: 0, opacity: 1 }}
+                transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }} style={{ transformOrigin: "right center" }}
+                className="pl-8 pr-5 pt-5 md:min-h-[520px] md:p-9" data-testid={signup ? "passport-photo-page" : "passport-stamps-page"}>
                 <AnimatePresence mode="wait">
                   <motion.div key={mode} className="h-full" initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 12 }} transition={{ duration: 0.25 }}>
-                    {signup ? <PhotoPage name={name} /> : <StampsPage wait={closed ? 1100 : 0} />}
+                    {signup ? <PhotoPage name={name} /> : <StampsPage />}
                   </motion.div>
                 </AnimatePresence>
               </motion.section>
 
-              <section className="relative flex flex-col p-5 pt-7 sm:p-9">
-                {/* on phones the fold runs across, between the stamps page above and this one */}
-                <span className="pointer-events-none absolute inset-x-0 -top-6 h-12 bg-[linear-gradient(180deg,transparent,rgba(12,57,63,.09)_45%,rgba(12,57,63,.16)_50%,rgba(12,57,63,.09)_55%,transparent)] md:hidden" aria-hidden />
-                <p className="text-[12px] font-medium uppercase tracking-[.14em] text-[#5f656b]">{signup ? "Sign up" : "Log in"} · optional</p>
-                <h1 className="mt-3 text-[clamp(1.65rem,3.4vw,2.7rem)] font-light leading-[1.05] tracking-[-.015em] text-[#16181b]">
+              <section className="relative flex flex-col pb-5 pl-8 pr-5 pt-4 md:p-9">
+                <p className="text-[12px] font-medium uppercase tracking-[.14em] text-[#5f656b] max-md:hidden">{signup ? "Sign up" : "Log in"} · optional</p>
+                <h1 className="mt-3 text-[clamp(1.65rem,3.4vw,2.7rem)] font-light leading-[1.05] tracking-[-.015em] text-[#16181b] max-md:hidden">
                   {signup ? "Get your passport." : "Welcome back."}
                 </h1>
-                <p className="mt-3 max-w-[380px] text-[15px] leading-relaxed text-[#5b6066]">
+                <p className="mt-3 max-w-[380px] text-[15px] leading-relaxed text-[#5b6066] max-md:hidden">
                   {signup ? "Keep your shortlist on every device. Searching, saving and booking all work without an account." : "Log in to see your shortlist on any device."}
                 </p>
 
-                <form onSubmit={submit} noValidate className="mt-7 space-y-5" data-testid="auth-form">
+                <form onSubmit={submit} noValidate className="mt-2 space-y-4 md:mt-7 md:space-y-5" data-testid="auth-form">
                   {signup && (
                     <label className={labelCls}>Name
                       <input data-testid="auth-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={60} placeholder="As you'd like to be called" className={inputCls} />
@@ -227,13 +205,17 @@ export default function Login({ mode = "login" }) {
                   </button>
                 </form>
 
-                <p className="mt-6 text-[14px] text-[#5b6066]">
+                <p className="mt-5 text-[14px] text-[#5b6066] md:mt-6">
                   {signup ? "Already have one? " : "New here? "}
-                  <Link to={signup ? "/login" : "/signup"} state={{ from, switched: true }} replace data-testid="auth-switch" className="font-medium text-coral underline-offset-2 hover:underline">
+                  <Link to={signup ? "/login" : "/signup"} state={{ from }} replace data-testid="auth-switch" className="font-medium text-coral underline-offset-2 hover:underline">
                     {signup ? "Log in" : "Get a passport"}
                   </Link>
                 </p>
-                {signup && <p className="mt-auto pt-6 text-[12px] text-[#5f656b]">Your email is only used to log you in.</p>}
+                {signup && <p className="mt-auto pt-6 text-[12px] text-[#5f656b] max-md:hidden">Your email is only used to log you in.</p>}
+                {/* phones: the photo page's machine-readable lines at the foot of the one page */}
+                {signup && <div className="mt-auto pt-5 text-[9px] font-medium leading-[1.7] tracking-[.18em] text-[#16181b]/75 md:hidden" aria-hidden>
+                  {mrz(name).map((l) => <p key={l} className="overflow-hidden whitespace-nowrap">{l}</p>)}
+                </div>}
 
                 {/* the stamp at the end */}
                 <AnimatePresence>
@@ -248,6 +230,9 @@ export default function Login({ mode = "login" }) {
                 </AnimatePresence>
               </section>
 
+              {/* phones: the page's left edge is the spine, with the binding's shadow and its stitches */}
+              <span className="pointer-events-none absolute inset-y-0 left-0 w-7 bg-[linear-gradient(90deg,rgba(12,57,63,.18),rgba(12,57,63,.06)_40%,transparent)] md:hidden" aria-hidden />
+              <span className="pointer-events-none absolute inset-y-4 left-[7px] border-l-[1.5px] border-dashed border-[#0c393f]/25 md:hidden" aria-hidden />
               {/* the spine */}
               <span className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-12 -translate-x-1/2 bg-[linear-gradient(90deg,transparent,rgba(12,57,63,.09)_45%,rgba(12,57,63,.16)_50%,rgba(12,57,63,.09)_55%,transparent)] md:block" aria-hidden />
             </div>
